@@ -85,8 +85,8 @@ os/FreeRTOS-Kernel/tasks.c \
 os/FreeRTOS-Kernel/timers.c \
 os/FreeRTOS-Kernel/portable/GCC/ARM_CM3/port.c
 
-# C++ sources (direct children of os/ and application/)
-CXX_SOURCES = $(wildcard os/*.cpp application/*.cpp)
+# C++ sources (direct children of os/ and application/ Modules/)
+CXX_SOURCES = $(wildcard os/*.cpp application/*.cpp Modules/*.cpp)
 
 # ASM sources
 ASM_SOURCES =  \
@@ -159,8 +159,8 @@ C_INCLUDES =  \
 -Ios/FreeRTOS-Kernel/portable/GCC/ARM_CM3 \
 -Ios/SystemView/Config \
 -Ios/SystemView/FreeRTOS \
--Ios/SystemView/SEGGER
-
+-Ios/SystemView/SEGGER \
+-IModules
 
 # Let the compiler read the switch; no grep/awk/Bash/MSYS2 dependency.
 # Skip toolchain probing for a standalone clean command.
