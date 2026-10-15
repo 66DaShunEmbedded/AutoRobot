@@ -35,7 +35,8 @@ private:
 
     CVData data_{};
     bool has_result_{false};
-    bool recovery_pending_{false};
+    volatile bool recovery_pending_{false};
+    volatile bool ack_pending_{false};
 };
 
 } // namespace Modules
