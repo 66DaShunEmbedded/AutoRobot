@@ -1,4 +1,6 @@
 #include "cv_ar.hpp"
+#include "FreeRTOS.h"
+#include "task.h"
 
 namespace Modules
 {
@@ -77,6 +79,61 @@ bool CVReceiver::parse(uint8_t byte)
     ack_pending_ = true;
 
     return true;
+}
+
+void CVReceiver::update()
+{
+    if (uart_ == nullptr || uart_->hdmarx == nullptr)
+    {
+        return;
+    }
+
+    bool need_recovery;
+    bool need_ack;
+
+    taskENTER_CRITICAL();
+    need_recovery = recovery_pending_;
+    need_ack = ack_pending_;
+
+    recovery_pending_ = false;
+    ack_pending_ = false;
+    taskEXIT_CRITICAL();
+
+    if (need_recovery)
+    {
+        HAL_StatusTypeDef status = HAL_UART_AbortReceive(uart_);
+
+        if (status == HAL_OK)
+        {
+            status = start();
+        }
+
+        if (status != HAL_OK)
+        {
+            taskENTER_CRITICAL();
+            recovery_pending_ = true;
+            taskEXIT_CRITICAL();
+        }
+    }
+
+    if (need_ack)
+    {
+        uint8_t message[] = "ACK\r\n";
+
+        HAL_StatusTypeDef status = HAL_UART_Transmit(
+            uart_,
+            message,
+            sizeof(message) - 1,
+            20
+        );
+
+        if (status != HAL_OK)
+        {
+            taskENTER_CRITICAL();
+            ack_pending_ = true;
+            taskEXIT_CRITICAL();
+        }
+    }
 }
 
 bool CVReceiver::hasResult() const
