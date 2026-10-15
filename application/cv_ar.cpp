@@ -29,6 +29,25 @@ HAL_StatusTypeDef CVReceiver::start()
     return status;
 }
 
+void CVReceiver::onReceive(uint16_t size)
+{
+    if (size > sizeof(rx_buffer_))
+    {
+        recovery_pending_ = true;
+        return;
+    }
+    
+    for (uint16_t i = 0; i < size; ++i)
+    {
+        parse(rx_buffer_[i]);
+    }
+
+    if (start() != HAL_OK)
+    {
+        recovery_pending_ = true;
+    }
+}
+
 bool CVReceiver::parse(uint8_t byte)
 {
     if ((byte & 0xC0) != 0)
@@ -46,7 +65,6 @@ bool CVReceiver::parse(uint8_t byte)
         return false;
     }
 
-    // 两个位置不能相同
     if (position1 == position2)
     {
         return false;
@@ -55,6 +73,8 @@ bool CVReceiver::parse(uint8_t byte)
     data_.position1 = position1;
     data_.position2 = position2;
     has_result_ = true;
+
+    ack_pending_ = true;
 
     return true;
 }
@@ -73,6 +93,12 @@ void CVReceiver::reset()
 {
     data_ = {};
     has_result_ = false;
+    ack_pending_ = false;
+}
+
+void CVReceiver::onError()
+{
+    recovery_pending_ = true;
 }
 
 } // namespace Modules
