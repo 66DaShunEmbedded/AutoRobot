@@ -22,6 +22,7 @@ extern "C"
 {
     extern TIM_HandleTypeDef htim4;  // 舵机 PWM
 }
+#include "cv_task.hpp"
 
 namespace
 {
@@ -121,4 +122,5 @@ void StartApplication()
     xTaskCreateStatic(BlinkTask, "blink", configMINIMAL_STACK_SIZE, nullptr, 1U, blink_task_stack, &blink_task_tcb);
     xTaskCreateStatic(MotorTask, "motor", 256, nullptr, 2U, motor_task_stack, &motor_task_tcb);
     xTaskCreateStatic(ServoTask, "servo", kServoTaskStackSize, nullptr, 1U, servo_task_stack, &servo_task_tcb);
+    Modules::StartCVTask();
 }
