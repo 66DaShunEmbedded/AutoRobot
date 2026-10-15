@@ -8,9 +8,29 @@ CVReceiver::CVReceiver(UART_HandleTypeDef* uart)
 {
 }
 
+HAL_StatusTypeDef CVReceiver::start()
+{
+    if (uart_ == nullptr || uart_->hdmarx == nullptr)
+    {
+        return HAL_ERROR;
+    }
+
+    HAL_StatusTypeDef status = HAL_UARTEx_ReceiveToIdle_DMA(
+        uart_,
+        rx_buffer_,
+        sizeof(rx_buffer_)
+    );
+
+    if (status == HAL_OK)
+    {
+        __HAL_DMA_DISABLE_IT(uart_->hdmarx, DMA_IT_HT);
+    }
+
+    return status;
+}
+
 bool CVReceiver::parse(uint8_t byte)
 {
-    // 最高两位按协议应为 0
     if ((byte & 0xC0) != 0)
     {
         return false;
