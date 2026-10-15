@@ -138,19 +138,29 @@ void CVReceiver::update()
 
 bool CVReceiver::hasResult() const
 {
-    return has_result_;
+    taskENTER_CRITICAL();
+    bool result = has_result_;
+    taskEXIT_CRITICAL();
+
+    return result;
 }
 
 CVData CVReceiver::getData() const
 {
-    return data_;
+    taskENTER_CRITICAL();
+    CVData result = data_;
+    taskEXIT_CRITICAL();
+
+    return result;
 }
 
 void CVReceiver::reset()
 {
+    taskENTER_CRITICAL();
     data_ = {};
     has_result_ = false;
     ack_pending_ = false;
+    taskEXIT_CRITICAL();
 }
 
 void CVReceiver::onError()

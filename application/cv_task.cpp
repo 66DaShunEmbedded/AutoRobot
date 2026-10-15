@@ -64,4 +64,29 @@ void StartCVTask()
     );
 }
 
+bool GetCVResult(CVData& result)
+{
+    taskENTER_CRITICAL();
+
+    bool ready = cv_receiver.hasResult();
+
+    if (ready)
+    {
+        result = cv_receiver.getData();
+    }
+    else
+    {
+        result = {};
+    }
+
+    taskEXIT_CRITICAL();
+
+    return ready;
+}
+
+void ResetCVResult()
+{
+    cv_receiver.reset();
+}
+
 } // namespace Modules
