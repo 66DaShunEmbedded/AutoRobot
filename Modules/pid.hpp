@@ -31,7 +31,10 @@ class Pid
         float output   = 0.0f;
     } state;  // 定义和创建变量
 
-    explicit Pid(const Config &init_config);        // constructor
+    explicit Pid(float kp, float ki, float kd, float output_limit, float integral_limit, float dt)
+        : config{kp, ki, kd, output_limit, integral_limit, dt}
+    {
+    }  // constructor
     float Update(float target, float measurement);  // calculate
     void Reset();                                   // 清积分，算微分用的东西
 

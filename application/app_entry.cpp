@@ -18,19 +18,6 @@ extern "C"
 
 namespace
 {
-constexpr uint32_t kControlPeriodMs = 15U;                         // 370MotorTask延时 ms
-constexpr float kControlPeriodS     = kControlPeriodMs / 1000.0f;  // s
-
-// 编码器每圈输出 500 个周期， 采用正交 x4 计数，减速比34，输出轴每圈计数 = 500 × 4 × 34
-constexpr float kCountsPerRev = 500.0f * 4.0f * 34.0f;
-
-const Modules::Pid::Config kSpeedPidConfig{// 用于传给两个电机 构造pid
-                                           0.008f,
-                                           0.1f,
-                                           0.0f,
-                                           1.0f,
-                                           15.0f,
-                                           kControlPeriodS};
 
 // 电机1
 Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
@@ -46,7 +33,7 @@ Modules::TimEncoder motor1_encoder(Modules::TimEncoder::Config{
     false,   // invert
 });
 
-Modules::mg370 motor1(motor1_driver, motor1_encoder, Modules::mg370::Config{kCountsPerRev}, kSpeedPidConfig);
+Modules::mg370 motor1(motor1_driver, motor1_encoder);
 
 StackType_t blink_task_stack[configMINIMAL_STACK_SIZE];
 StaticTask_t blink_task_tcb;
@@ -80,7 +67,7 @@ void MotorTask(void *parameters)
 
     while (true)
     {
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(kControlPeriodMs));
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Modules::kControlPeriodMs));
         // 确保与update时间 没关系 一定要让PID 的dt 确保正确
         // 同时自动把 last_wake 更新成这个新时刻，留给下一次循环用。
         motor1.Update();

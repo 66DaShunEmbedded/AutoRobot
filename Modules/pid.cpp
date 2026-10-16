@@ -3,8 +3,6 @@
 namespace Modules
 {
 
-Pid::Pid(const Config &init_config) { config = init_config; }
-
 float Pid::Update(float target, float measurement)
 {
     if (config.dt <= 0.0f)

@@ -8,20 +8,20 @@
 
 namespace Modules
 {
+namespace
+{
 
+// 编码器每圈输出 500 个周期， 采用正交 x4 计数，减速比34，输出轴每圈计数 = 500 × 4 × 34
+constexpr float kCountsPerRev         = 500.0f * 4.0f * 34.0f;
+constexpr uint32_t kFeedbackTimeoutMs = 500U;
+constexpr uint32_t kControlPeriodMs   = 15U;                         // 370MotorTask延时 ms
+constexpr float kControlPeriodS       = kControlPeriodMs / 1000.0f;  // s
+}  // namespace
 class mg370
 {
    public:
     /* 编码器装在电机尾部 测的是内部轴 但我们关心的是输出轴
      */
-    struct Config
-    {
-        float counts_per_rev;  // 输出轴转一圈 编码器记多少个数
-        // counts_per_rev = 减速比（原因见上）* 编码器线数 * x 看数哪个相 决定x AB两个传感器
-        /*线数就是电机内部的轴转一圈，传感器输出多少个方波。
-        一对 N、S 极经过传感器，就产生一个完整的方波（一次高、一次低）*/
-    } config;
-
     struct State
     {
         float target_rpm     = 0.0f;
@@ -32,9 +32,9 @@ class mg370
         bool isConnected     = true;
     } state;
 
-    Pid pid;
+    Pid pid{0.008f, 0.1f, 0.0f, 1.0f, 15.0f, kControlPeriodS};  // 用于传给两个电机 构造pid
 
-    mg370(MotorDriver &driver, Encoder &encoder, const Config &init_config, const Pid::Config &pid_config);
+    mg370(MotorDriver &driver, Encoder &encoder);
 
     void SetTargetRpm(float rpm);  // 设置目标转速，开启闭环控制
     void Stop();                   // 停止：输出 0，清空 PID
