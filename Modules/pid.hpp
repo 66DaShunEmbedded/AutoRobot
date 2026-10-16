@@ -5,37 +5,37 @@ namespace Modules
 
 class Pid
 {
-    public:
-        struct Config
-        {
-            float kp;
-            float ki;
-            float kd;
-            float output_limit; //夹输出
-            float integral_limit; //夹积分
-            float dt;
-        }config; //定义和创建变量
+   public:
+    struct Config
+    {
+        float kp;
+        float ki;
+        float kd;
+        float output_limit;    // 夹输出
+        float integral_limit;  // 夹积分
+        float dt;
+    } config;  // 定义和创建变量
 
-        struct State
-        {
-            float target = 0.0f;
-            float measurement = 0.0f;
-            float error = 0.0f;
+    struct State
+    {
+        float target      = 0.0f;
+        float measurement = 0.0f;
+        float error       = 0.0f;
 
-            float last_error = 0.0f;
-            float integral = 0.0f;
+        float last_measurement = 0.0f;
+        float integral         = 0.0f;
 
-            float p_output = 0.0f;
-            float i_output = 0.0f;
-            float d_output = 0.0f;
-            float output = 0.0f;
-        }state; //定义和创建变量
+        float p_output = 0.0f;
+        float i_output = 0.0f;
+        float d_output = 0.0f;
+        float output   = 0.0f;
+    } state;  // 定义和创建变量
 
-        explicit Pid(const Config &init_config); //constructor
-        float Update(float target, float measurement);//calculate
-        void Reset(); // 清积分，算微分用的东西
+    explicit Pid(const Config &init_config);        // constructor
+    float Update(float target, float measurement);  // calculate
+    void Reset();                                   // 清积分，算微分用的东西
 
-    private:
-        float Clamp(float value, float limit);
+   private:
+    float Clamp(float value, float limit);
 };
-}//namespace Modules
+}  // namespace Modules
