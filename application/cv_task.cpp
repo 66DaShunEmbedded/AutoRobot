@@ -7,7 +7,7 @@
 namespace
 {
 
-Modules::CVReceiver cv_receiver(&huart2);
+Modules::CVReceiver cv_receiver(&huart3);
 
 StackType_t cv_task_stack[256];
 StaticTask_t cv_task_tcb;
@@ -34,7 +34,7 @@ extern "C" void HAL_UARTEx_RxEventCallback(
     UART_HandleTypeDef* huart,
     uint16_t size)
 {
-    if (huart == &huart2)
+    if (huart == &huart3)
     {
         cv_receiver.onReceive(size);
     }
@@ -42,7 +42,7 @@ extern "C" void HAL_UARTEx_RxEventCallback(
 
 extern "C" void HAL_UART_ErrorCallback(UART_HandleTypeDef* huart)
 {
-    if (huart == &huart2)
+    if (huart == &huart3)
     {
         cv_receiver.onError();
     }
