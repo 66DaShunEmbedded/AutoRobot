@@ -2,15 +2,8 @@
 
 namespace Modules
 {
-namespace
-{
-constexpr uint32_t kFeedbackTimeoutMs = 500U;
-}
 
-mg370::mg370(MotorDriver &driver, Encoder &encoder, const Config &init_config, const Pid::Config &pid_config)
-    : config(init_config), pid(pid_config), driver_(driver), encoder_(encoder)
-{
-}
+mg370::mg370(MotorDriver &driver, Encoder &encoder) : driver_(driver), encoder_(encoder) {}
 
 void mg370::SetTargetRpm(float rpm)
 {
@@ -31,7 +24,7 @@ void mg370::Stop()
 
 void mg370::Update()
 {
-    if (config.counts_per_rev <= 0.0f || pid.config.dt <= 0.0f)
+    if (pid.config.dt <= 0.0f)
     {
         return;
     }
@@ -41,7 +34,7 @@ void mg370::Update()
         last_feedback_tick_ = HAL_GetTick();
     }
 
-    state.rpm = delta / config.counts_per_rev / pid.config.dt * 60.0f;  // 每分多少圈
+    state.rpm = delta / kCountsPerRev / pid.config.dt * 60.0f;  // 每分多少圈
 
     state.total_counts += delta;
 
