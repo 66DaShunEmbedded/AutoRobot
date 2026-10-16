@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include <cstdint>
+#include <stm32f1xx_hal.h>
 
 #include "main.h"
 #include "motor_driver.hpp"
@@ -19,23 +19,21 @@ namespace Modules
 {
 class Drv8874 : public MotorDriver
 {
-    public:
+   public:
     struct Config
     {
-        TIM_HandleTypeDef *pwm_tim; // 哪个定时器
-        uint32_t pwm_channel; //哪个channel
+        TIM_HandleTypeDef *pwm_tim;  // 哪个定时器
+        uint32_t pwm_channel;        // 哪个channel
         GPIO_TypeDef *ph_port;
         uint16_t ph_pin;
 
-        bool invert; //左右电机镜像
+        bool invert;  // 左右电机镜像
 
-    }config;
+    } config;
 
     explicit Drv8874(const Config &init_config);
-    void Init(); 
+    void Init();
     void SetDuty(float duty) override;
-    
 };
 
-}//namespace Modules
-
+}  // namespace Modules
