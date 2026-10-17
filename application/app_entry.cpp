@@ -47,12 +47,6 @@ constexpr float kServoInitialAngleDeg = 90.0f;
 Modules::mg90s servo(Modules::mg90s::Config{
     &htim4,         // maybe要改
     TIM_CHANNEL_3,  // maybe要改
-    20000.0f,       // 要改period_us：20 ms，必须和 CubeMX 里 TIM4 的配置一样
-    // period_us = (Prescaler + 1) × (Counter Period + 1) ÷ 定时器时钟频率（MHz
-    0.0f,     // min_angle_deg
-    180.0f,   // max_angle_deg
-    500.0f,   // min_pulse_us
-    2500.0f,  // max_pulse_us
 });
 
 StackType_t blink_task_stack[configMINIMAL_STACK_SIZE];
