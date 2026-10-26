@@ -32,7 +32,7 @@ class mg370
         bool isConnected     = true;
     } state;
 
-    Pid pid{0.008f, 0.1f, 0.0f, 1.0f, 15.0f, kControlPeriodS};  // 用于传给两个电机 构造pid
+    PID::Pid pid{0.008f, 0.1f, 0.0f, 1.0f, 15.0f, kControlPeriodS};  // 用于传给两个电机 构造pid
 
     mg370(MotorDriver &driver, Encoder &encoder);
 

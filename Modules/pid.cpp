@@ -1,6 +1,6 @@
 #include "pid.hpp"
 
-namespace Modules
+namespace PID
 {
 
 float Pid::Update(float target, float measurement)
@@ -40,4 +40,4 @@ float Pid::Clamp(float value, float limit)
         return value;
 }
 
-}  // namespace Modules
+}  // namespace PID
