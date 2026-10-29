@@ -8,6 +8,7 @@
 #include "gpio.h"
 #include "main.h"
 #include "mg370.hpp"
+#include "mg90s.hpp"
 #include "mpu6500.hpp"
 #include "spi.h"
 #include "task.h"
@@ -33,12 +34,15 @@ extern "C"
 }
 }  // namespace
 
+Modules::mg90s servo1({&htim4,           // pwm_tim
+                       TIM_CHANNEL_3});  // Example servo initialization
+
 // 电机1
 Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
     &htim1,         // pwm_tim
     TIM_CHANNEL_1,  // pwm_channel
-    GPIOC,          // ph_port
-    GPIO_PIN_14,    // ph_pin
+    GPIOA,          // ph_port
+    GPIO_PIN_12,    // ph_pin
     false,          // invert
 });
 
@@ -52,8 +56,8 @@ Modules::mg370 motor1(motor1_driver, motor1_encoder);
 Modules::Drv8874 motor2_driver(Modules::Drv8874::Config{
     &htim1,         // pwm_tim
     TIM_CHANNEL_2,  // pwm_channel
-    GPIOC,          // ph_port
-    GPIO_PIN_15,    // ph_pin
+    GPIOA,          // ph_port
+    GPIO_PIN_11,    // ph_pin
     false,          // invert
 });
 
@@ -163,16 +167,14 @@ void testMotorTask(void *parameters)
     // 开始输出为0的PWM以及开始读取数据
 
     motor1.SetTargetRpm(150.0f);
-    motor2.SetTargetRpm(150.0f);
+    motor2.SetTargetRpm(-150.0f);
     TickType_t last_wake = xTaskGetTickCount();
 
     while (true)
     {
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Modules::kControlPeriodMs));
-        // 确保与update时间 没关系 一定要让PID 的dt 确保正确
-        // 同时自动把 last_wake 更新成这个新时刻，留给下一次循环用。
         motor1.Update();
         motor2.Update();
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Modules::kControlPeriodMs));
     }
 }
 
@@ -184,6 +186,21 @@ void testIMUTask(void *parameters)
     while (true)
     {
         vTaskDelay(pdMS_TO_TICKS(Modules::kControlPeriodMs));
+    }
+}
+
+void testServoTask(void *parameters)
+{
+    static_cast<void>(parameters);
+    servo1.Init();
+    TickType_t last_wake = xTaskGetTickCount();
+    servo1.SetAngle(0);
+    while (true)
+    {
+        servo1.SetAngle(90);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
+        servo1.SetAngle(-90);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
     }
 }
 

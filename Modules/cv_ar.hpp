@@ -7,8 +7,8 @@ namespace Modules
 
 struct CVData
 {
-    uint8_t position1 : 3;
-    uint8_t position2 : 3;
+    uint8_t position1;
+    uint8_t position2;
 };
 
 class CVReceiver

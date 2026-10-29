@@ -15,7 +15,7 @@ class mg90s
 
         // 默认赋予 MG90S 标准物理参数，实例化时可省略不填
         float period_us     = 20000.0f;  // PWM 周期：50Hz 对应 20000us
-        float min_angle_deg = 0.0f;      // 最小角度 (deg)
+        float min_angle_deg = 1.0f;      // 最小角度 (deg)
         float max_angle_deg = 180.0f;    // 最大角度 (deg)
         float min_pulse_us  = 500.0f;    // 0度对应脉宽 (us)
         float max_pulse_us  = 2500.0f;   // 180度对应脉宽 (us)
@@ -23,8 +23,8 @@ class mg90s
 
     struct State
     {
-        float angle_deg = 0.0f;  // 最近一次设置的角度
-        float pulse_us  = 0.0f;  // 最近一次输出的脉宽
+        float angle_deg = 0.0f;
+        float pulse_us  = 0.0f;
     };
 
     explicit mg90s(const Config &init_config);
