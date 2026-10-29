@@ -20,8 +20,6 @@ constexpr float kControlPeriodS       = kControlPeriodMs / 1000.0f;  // s
 class mg370
 {
    public:
-    /* 编码器装在电机尾部 测的是内部轴 但我们关心的是输出轴
-     */
     struct State
     {
         float target_rpm     = 0.0f;

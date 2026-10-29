@@ -4,13 +4,68 @@
 #include "action.hpp"
 #include "balance.hpp"
 #include "cv_ar.hpp"
+#include "drv8874.hpp"
 #include "gpio.h"
 #include "main.h"
+#include "mg370.hpp"
+#include "mpu6500.hpp"
+#include "spi.h"
 #include "task.h"
+#include "tim.h"
+#include "timencoder.hpp"
+
 namespace MainTask
+{
+namespace
 {
 ARController controller;
 Modules::CVReceiver cv_receiver(&huart3);
+Modules::Mpu6500 mpu(Modules::Mpu6500::Config{&hspi2,       // spi
+                                              GPIOB,        // cs_port
+                                              GPIO_PIN_12,  // cs_pin
+                                              Modules::Mpu6500::Gyro::DPS_2000,
+                                              Modules::Mpu6500::Accel::G_8});
+extern "C"
+{
+    extern TIM_HandleTypeDef htim1;  // 两个电机的PWM
+    extern TIM_HandleTypeDef htim2;  // 电机1编码器
+    extern TIM_HandleTypeDef htim3;  // 电机2编码器
+}
+}  // namespace
+
+// 电机1
+Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
+    &htim1,         // pwm_tim
+    TIM_CHANNEL_1,  // pwm_channel
+    GPIOC,          // ph_port
+    GPIO_PIN_14,    // ph_pin
+    false,          // invert
+});
+
+Modules::TimEncoder motor1_encoder(Modules::TimEncoder::Config{
+    &htim2,  // tim
+    false,   // invert
+});
+
+Modules::mg370 motor1(motor1_driver, motor1_encoder);
+
+Modules::Drv8874 motor2_driver(Modules::Drv8874::Config{
+    &htim1,         // pwm_tim
+    TIM_CHANNEL_2,  // pwm_channel
+    GPIOC,          // ph_port
+    GPIO_PIN_15,    // ph_pin
+    false,          // invert
+});
+
+Modules::TimEncoder motor2_encoder(Modules::TimEncoder::Config{
+    &htim3,  // tim
+    false,   // invert
+});
+
+Modules::mg370 motor2(motor2_driver, motor2_encoder);
+
+StackType_t motor_task_stack[256];
+StaticTask_t motor_task_tcb;
 
 void statusProcessTask(void *parameters)
 {
@@ -97,6 +152,41 @@ void commandProcessTask(void *parameters)
     }
 }
 
+void testMotorTask(void *parameters)
+{
+    static_cast<void>(parameters);
+    motor1_driver.Init();
+    motor1_encoder.Init();
+
+    motor2_driver.Init();
+    motor2_encoder.Init();
+    // 开始输出为0的PWM以及开始读取数据
+
+    motor1.SetTargetRpm(150.0f);
+    motor2.SetTargetRpm(150.0f);
+    TickType_t last_wake = xTaskGetTickCount();
+
+    while (true)
+    {
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Modules::kControlPeriodMs));
+        // 确保与update时间 没关系 一定要让PID 的dt 确保正确
+        // 同时自动把 last_wake 更新成这个新时刻，留给下一次循环用。
+        motor1.Update();
+        motor2.Update();
+    }
+}
+
+void testIMUTask(void *parameters)
+{
+    static_cast<void>(parameters);
+    mpu.Init();
+    mpu.ReadDMAData();
+    while (true)
+    {
+        vTaskDelay(pdMS_TO_TICKS(Modules::kControlPeriodMs));
+    }
+}
+
 extern "C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     if (huart == &huart3)
@@ -110,4 +200,14 @@ extern "C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t s
         }
     }
 }
+
+extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
+{
+    if (hspi == &hspi2)  // 换成你实际接 MPU6500 的 hspi 句柄
+    {
+        mpu.ParseDMAData();  // 直接拉高 CS 并解析数据！
+        mpu.ReadDMAData();
+    }
+}
+
 }  // namespace MainTask

@@ -28,11 +28,11 @@ void mg370::Update()
     {
         return;
     }
+    pid.setTarget(state.target_rpm);
+
     int32_t delta = encoder_.ReadDelta();
     if (delta != 0)
-    {
         last_feedback_tick_ = HAL_GetTick();
-    }
 
     state.rpm = delta / kCountsPerRev / pid.config.dt * 60.0f;  // 每分多少圈
 
@@ -49,7 +49,7 @@ void mg370::Update()
         return;
     }
 
-    state.duty = pid.Update(state.target_rpm, state.rpm);
+    state.duty = pid.update(state.rpm);
     driver_.SetDuty(state.duty);
 }
 

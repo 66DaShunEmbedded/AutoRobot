@@ -15,6 +15,11 @@ StaticTask_t balance_task_tcb;
 
 StackType_t command_process_task_stack[256];
 StaticTask_t command_process_task_tcb;
+
+StackType_t test_motor_task_stack[256];
+StaticTask_t test_motor_task_tcb;
+StackType_t test_imu_task_stack[256];
+StaticTask_t test_imu_task_tcb;
 namespace
 {
 
@@ -40,4 +45,7 @@ void StartApplication()
                       1,
                       command_process_task_stack,
                       &command_process_task_tcb);
+    xTaskCreateStatic(MainTask::testIMUTask, "TestIMUTask", 256, nullptr, 1, test_imu_task_stack, &test_imu_task_tcb);
+    // xTaskCreateStatic(
+    //     MainTask::testMotorTask, "TestMotorTask", 256, nullptr, 1, test_motor_task_stack, &test_motor_task_tcb);
 }

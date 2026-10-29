@@ -3,17 +3,16 @@
 namespace PID
 {
 
-float Pid::Update(float target, float measurement)
+float Pid::update(float measurement)
 {
     if (config.dt <= 0.0f)
     {
         return 0.0f;
     }
 
-    state.target      = target;
     state.measurement = measurement;
 
-    state.error = target - measurement;
+    state.error = state.target - measurement;
 
     state.p_output = config.kp * state.error;
     state.d_output = config.kd * (state.last_measurement - measurement) / config.dt;

@@ -34,4 +34,6 @@ typedef struct Controller
 void statusProcessTask(void *parameters);
 void balanceTask(void *parameters);
 void commandProcessTask(void *parameters);
+void testMotorTask(void *parameters);
+void testIMUTask(void *parameters);
 }  // namespace MainTask

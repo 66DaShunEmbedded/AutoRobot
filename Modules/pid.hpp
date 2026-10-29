@@ -35,8 +35,9 @@ class Pid
         : config{kp, ki, kd, output_limit, integral_limit, dt}
     {
     }  // constructor
-    float Update(float target, float measurement);  // calculate
-    void Reset();                                   // 清积分，算微分用的东西
+    float update(float measurement);                          // calculate
+    void Reset();                                             // 清积分，算微分用的东西
+    void setTarget(float target) { state.target = target; };  // 设置目标值
 
    private:
     float Clamp(float value, float limit);
