@@ -1,9 +1,11 @@
 #include "mg370.hpp"
 
+#include <math.h>
+
 namespace Modules
 {
 
-mg370::mg370(MotorDriver &driver, Encoder &encoder) : driver_(driver), encoder_(encoder) {}
+mg370::mg370(Drv8874 &driver, TimEncoder &encoder) : driver_(driver), encoder_(encoder) {}
 
 void mg370::SetTargetRpm(float rpm)
 {
@@ -28,7 +30,18 @@ void mg370::Update()
     {
         return;
     }
-    pid.setTarget(state.target_rpm);
+
+    if (state.target_rpm < 0)
+    {
+        driver_.config.invert  = true;
+        encoder_.config.invert = true;
+    }
+    else
+    {
+        driver_.config.invert  = false;
+        encoder_.config.invert = false;
+    }
+    pid.setTarget(fabsf(state.target_rpm));
 
     int32_t delta = encoder_.ReadDelta();
     if (delta != 0)
@@ -49,7 +62,7 @@ void mg370::Update()
         return;
     }
 
-    state.duty = pid.update(state.rpm);
+    state.duty = pid.update(fabsf(state.rpm));
     driver_.SetDuty(state.duty);
 }
 

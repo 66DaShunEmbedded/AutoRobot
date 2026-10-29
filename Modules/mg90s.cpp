@@ -8,12 +8,12 @@ void mg90s::Init()
 {
     __HAL_TIM_SET_COMPARE(config.tim, config.channel, 0U);
     HAL_TIM_PWM_Start(config.tim, config.channel);
+    SetAngle(0);
 }
 
 void mg90s::SetAngle(float angle_deg)
 {
-    if (config.max_angle_deg <= config.min_angle_deg)
-        return;
+    angle_deg = state.angle_deg + angle_deg;
 
     if (angle_deg > config.max_angle_deg)
         angle_deg = config.max_angle_deg;
@@ -23,6 +23,7 @@ void mg90s::SetAngle(float angle_deg)
     float pulse     = 0.0f;
     pulse = config.min_pulse_us + ((angle_deg - config.min_angle_deg) / (config.max_angle_deg - config.min_angle_deg)) *
                                       (config.max_pulse_us - config.min_pulse_us);
+    state.angle_deg = angle_deg;
     SetPulseUs(pulse);
 }
 

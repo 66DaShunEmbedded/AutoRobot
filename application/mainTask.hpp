@@ -36,4 +36,5 @@ void balanceTask(void *parameters);
 void commandProcessTask(void *parameters);
 void testMotorTask(void *parameters);
 void testIMUTask(void *parameters);
+void testServoTask(void *parameters);
 }  // namespace MainTask
