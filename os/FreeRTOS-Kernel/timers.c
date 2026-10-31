@@ -31,7 +31,7 @@
 
 /* Defining MPU_WRAPPERS_INCLUDED_FROM_API_FILE prevents task.h from redefining
  * all the API functions to use the MPU wrappers.  That should only be done when
- * task.h is included from an application file. */
+ * task.h is included from an Application file. */
 #define MPU_WRAPPERS_INCLUDED_FROM_API_FILE
 
 #include "FreeRTOS.h"
@@ -49,7 +49,7 @@
 #undef MPU_WRAPPERS_INCLUDED_FROM_API_FILE
 
 
-/* This entire source file will be skipped if the application is not configured
+/* This entire source file will be skipped if the Application is not configured
  * to include software timer functionality.  This #if is closed at the very bottom
  * of this file.  If you want to include software timer functionality then ensure
  * configUSE_TIMERS is set to 1 in FreeRTOSConfig.h. */
@@ -755,9 +755,9 @@
 
         #if ( configUSE_DAEMON_TASK_STARTUP_HOOK == 1 )
         {
-            /* Allow the application writer to execute some code in the context of
+            /* Allow the Application writer to execute some code in the context of
              * this task at the point the task starts executing.  This is useful if the
-             * application includes initialisation code that would benefit from
+             * Application includes initialisation code that would benefit from
              * executing after the scheduler has been started. */
             vApplicationDaemonTaskStartupHook();
         }
@@ -1324,7 +1324,7 @@
 
 /*
  * Reset the state in this file. This state is normally initialized at start up.
- * This function must be called by the application before restarting the
+ * This function must be called by the Application before restarting the
  * scheduler.
  */
     void vTimerResetState( void )
@@ -1334,7 +1334,7 @@
     }
 /*-----------------------------------------------------------*/
 
-/* This entire source file will be skipped if the application is not configured
+/* This entire source file will be skipped if the Application is not configured
  * to include software timer functionality.  If you want to include software timer
  * functionality then ensure configUSE_TIMERS is set to 1 in FreeRTOSConfig.h. */
 #endif /* configUSE_TIMERS == 1 */

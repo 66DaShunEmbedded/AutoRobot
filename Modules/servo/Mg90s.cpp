@@ -1,17 +1,17 @@
-#include "mg90s.hpp"
+#include "Mg90s.hpp"
 
-namespace Modules
+namespace Hardware
 {
-mg90s::mg90s(const Config &init_config) { config = init_config; }
+Mg90s::Mg90s(const Config &init_config) { config = init_config; }
 
-void mg90s::Init()
+void Mg90s::Init()
 {
     __HAL_TIM_SET_COMPARE(config.tim, config.channel, 0U);
     HAL_TIM_PWM_Start(config.tim, config.channel);
     SetAngle(0);
 }
 
-void mg90s::SetAngle(float angle_deg)
+void Mg90s::SetAngle(float angle_deg)
 {
     angle_deg = state.angle_deg + angle_deg;
 
@@ -27,7 +27,7 @@ void mg90s::SetAngle(float angle_deg)
     SetPulseUs(pulse);
 }
 
-void mg90s::SetPulseUs(float pulse_us)
+void Mg90s::SetPulseUs(float pulse_us)
 {
     if (config.period_us <= 0.0f)
         return;
@@ -46,4 +46,4 @@ void mg90s::SetPulseUs(float pulse_us)
     __HAL_TIM_SET_COMPARE(config.tim, config.channel, crr);
 }
 
-}  // namespace Modules
+}  // namespace Hardware

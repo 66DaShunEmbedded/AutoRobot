@@ -2,7 +2,7 @@
 
 #include "usart.h"
 
-namespace Modules
+namespace Control
 {
 
 struct CVData
@@ -33,4 +33,4 @@ class CVReceiver
     CVData data_{};
 };
 
-}  // namespace Modules
+}  // namespace Control

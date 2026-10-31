@@ -1,13 +1,16 @@
 #include "mg370.hpp"
 
-#include <math.h>
+#include <cmath>
 
-namespace Modules
+#include "drv8874/drv8874.hpp"
+#include "timencoder/timencoder.hpp"
+
+namespace Hardware
 {
 
-mg370::mg370(Drv8874 &driver, TimEncoder &encoder) : driver_(driver), encoder_(encoder) {}
+Mg370::Mg370(Drv8874 &driver, TimEncoder &encoder) : driver_(driver), encoder_(encoder) {}
 
-void mg370::SetTargetRpm(float rpm)
+void Mg370::SetTargetRpm(float rpm)
 {
     state.target_rpm    = rpm;
     state.enabled       = true;
@@ -15,7 +18,7 @@ void mg370::SetTargetRpm(float rpm)
     last_feedback_tick_ = HAL_GetTick();
 }
 
-void mg370::Stop()
+void Mg370::Stop()
 {
     pid.Reset();
     state.enabled    = false;
@@ -24,7 +27,7 @@ void mg370::Stop()
     driver_.SetDuty(0.0f);
 }
 
-void mg370::Update()
+void Mg370::Update()
 {
     if (pid.config.dt <= 0.0f)
     {
@@ -43,11 +46,11 @@ void mg370::Update()
     }
     pid.setTarget(fabsf(state.target_rpm));
 
-    int32_t delta = encoder_.ReadDelta();
+    const int16_t delta = encoder_.ReadDelta();
     if (delta != 0)
         last_feedback_tick_ = HAL_GetTick();
 
-    state.rpm = delta / kCountsPerRev / pid.config.dt * 60.0f;  // 每分多少圈
+    state.rpm = static_cast<float>(delta) / kCountsPerRev / pid.config.dt * 60.0f;  // 每分多少圈
 
     state.total_counts += delta;
 
@@ -66,4 +69,4 @@ void mg370::Update()
     driver_.SetDuty(state.duty);
 }
 
-}  // namespace Modules
+}  // namespace Hardware

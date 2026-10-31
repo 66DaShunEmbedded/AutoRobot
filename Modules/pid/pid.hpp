@@ -1,6 +1,6 @@
 #pragma once
 
-namespace PID
+namespace Control
 {
 
 class Pid
@@ -42,4 +42,4 @@ class Pid
    private:
     float Clamp(float value, float limit);
 };
-}  // namespace PID
+}  // namespace Control

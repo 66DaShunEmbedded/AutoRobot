@@ -21,6 +21,7 @@ Thumbs.db
 # Build outputs
 build/
 compile_commands.json
+CMakeFiles/
 
 # Compiler and dependency files
 *.o

@@ -1,9 +1,8 @@
 #include "cv_ar.hpp"
 
 #include "FreeRTOS.h"
-#include "task.h"
 
-namespace Modules
+namespace Control
 {
 
 CVReceiver::CVReceiver(UART_HandleTypeDef *uart) : uart_(uart) {}
@@ -41,4 +40,4 @@ void CVReceiver::onReceive(uint16_t size)
 }
 CVData CVReceiver::getData() const { return data_; }
 
-}  // namespace Modules
+}  // namespace Control

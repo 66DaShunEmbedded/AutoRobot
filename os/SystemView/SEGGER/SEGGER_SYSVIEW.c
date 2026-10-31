@@ -9,7 +9,7 @@
 *                                                                    *
 **********************************************************************
 *                                                                    *
-*       SEGGER SystemView * Real-time application analysis           *
+*       SEGGER SystemView * Real-time Application analysis           *
 *                                                                    *
 **********************************************************************
 *                                                                    *
@@ -1810,7 +1810,7 @@ void SEGGER_SYSVIEW_RecordString(unsigned int EventID, const char* pString) {
 *
 *    This function is triggered by the SystemView Application on connect.
 *    For single-shot or post-mortem mode recording, it needs to be called
-*    by the application.
+*    by the Application.
 *
 *  Additional information
 *    This function enables transmission of SystemView packets recorded
@@ -1874,7 +1874,7 @@ void SEGGER_SYSVIEW_Start(void) {
 *
 *    This function is triggered by the SystemView Application on disconnect.
 *    For single-shot or postmortem mode recording, it can be called
-*    by the application.
+*    by the Application.
 *
 *  Additional information
 *    This function disables transmission of SystemView packets recorded
@@ -2006,7 +2006,7 @@ void SEGGER_SYSVIEW_SendTaskList(void) {
 *  Function description
 *    Send the system description string to the host.
 *    The system description is used by the SystemView Application
-*    to identify the current application and handle events accordingly.
+*    to identify the current Application and handle events accordingly.
 *
 *    The system description is usually called by the system description
 *    callback, to ensure it is only sent when the SystemView Application
@@ -2534,7 +2534,7 @@ void SEGGER_SYSVIEW_HeapDefine(void* pHeap, void *pBase, unsigned int HeapSize, 
 *    of SEGGER_SYSVIEW_ID_SHIFT.
 *
 *    In the same way, UserDataLen must reflect the size of the allocated
-*    block, not the allocation size requested by the application.  This
+*    block, not the allocation size requested by the Application.  This
 *    size is also subject to compression, controlled by the specific setting
 *    of SEGGER_SYSVIEW_ID_SHIFT.
 *
@@ -2583,7 +2583,7 @@ void SEGGER_SYSVIEW_HeapAlloc(void *pHeap, void* pUserData, unsigned int UserDat
 *    of SEGGER_SYSVIEW_ID_SHIFT.
 *
 *    In the same way, UserDataLen must reflect the size of the allocated
-*    block, not the allocation size requested by the application.  This
+*    block, not the allocation size requested by the Application.  This
 *    size is also subject to compression, controlled by the specific setting
 *    of SEGGER_SYSVIEW_ID_SHIFT.
 *
@@ -2763,7 +2763,7 @@ U8* SEGGER_SYSVIEW_EncodeData(U8 *pPayload, const char* pSrc, unsigned int NumBy
 *  Additional information
 *    The parameters to shrink an Id can be configured in
 *    SEGGER_SYSVIEW_Conf.h and via SEGGER_SYSVIEW_SetRAMBase().
-*     SEGGER_SYSVIEW_ID_BASE: Lowest Id reported by the application.
+*     SEGGER_SYSVIEW_ID_BASE: Lowest Id reported by the Application.
 *       (i.e. 0x20000000 when all Ids are an address in this RAM)
 *     SEGGER_SYSVIEW_ID_SHIFT: Number of bits to shift the Id to
 *       save bandwidth. (i.e. 2 when Ids are 4 byte aligned)
@@ -2791,7 +2791,7 @@ U8* SEGGER_SYSVIEW_EncodeId(U8* pPayload, U32 Id) {
 *  Additional information
 *    The parameters to shrink an Id can be configured in
 *    SEGGER_SYSVIEW_Conf.h and via SEGGER_SYSVIEW_SetRAMBase().
-*     SEGGER_SYSVIEW_ID_BASE: Lowest Id reported by the application.
+*     SEGGER_SYSVIEW_ID_BASE: Lowest Id reported by the Application.
 *       (i.e. 0x20000000 when all Ids are an address in this RAM)
 *     SEGGER_SYSVIEW_ID_SHIFT: Number of bits to shift the Id to
 *       save bandwidth. (i.e. 2 when Ids are 4 byte aligned)
