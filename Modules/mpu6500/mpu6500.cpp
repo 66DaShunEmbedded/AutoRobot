@@ -3,7 +3,7 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
-namespace Modules
+namespace Hardware
 
 {
 // 编译期常量：物理单位换算与核心寄存器地址

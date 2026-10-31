@@ -9,7 +9,7 @@
 *                                                                    *
 **********************************************************************
 *                                                                    *
-*       SEGGER SystemView * Real-time application analysis           *
+*       SEGGER SystemView * Real-time Application analysis           *
 *                                                                    *
 **********************************************************************
 *                                                                    *
@@ -62,7 +62,7 @@ extern const SEGGER_SYSVIEW_OS_API SYSVIEW_X_OS_TraceAPI;
 *
 **********************************************************************
 */
-// The application name to be displayed in SystemViewer
+// The Application name to be displayed in SystemViewer
 #define SYSVIEW_APP_NAME        "RoboMaster Embedded"
 
 // The target device name

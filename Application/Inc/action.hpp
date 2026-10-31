@@ -1,6 +1,6 @@
 
 
-namespace Modules
+namespace Control
 {
 constexpr float kServoInitialAngleDeg = 90.0f;
 

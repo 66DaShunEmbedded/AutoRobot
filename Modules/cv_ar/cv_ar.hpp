@@ -2,7 +2,7 @@
 
 #include "usart.h"
 
-namespace Modules
+namespace Control
 {
 
 struct CVData

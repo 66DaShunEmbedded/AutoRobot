@@ -384,7 +384,7 @@
 
 /*
  * Reset state in this file. This state is normally initialized at start up.
- * This function must be called by the application before restarting the
+ * This function must be called by the Application before restarting the
  * scheduler.
  */
     void vCoRoutineResetState( void )

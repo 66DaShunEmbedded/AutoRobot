@@ -9,7 +9,7 @@
 *                                                                    *
 **********************************************************************
 *                                                                    *
-*       SEGGER SystemView * Real-time application analysis           *
+*       SEGGER SystemView * Real-time Application analysis           *
 *                                                                    *
 **********************************************************************
 *                                                                    *
@@ -553,15 +553,15 @@ static unsigned _GetAvailWriteSpace(SEGGER_RTT_BUFFER_UP* pRing) {
 *
 *  Function description
 *    Reads characters from SEGGER real-time-terminal control block
-*    which have been previously stored by the application.
+*    which have been previously stored by the Application.
 *    Do not lock against interrupts and multiple access.
 *    Used to do the same operation that J-Link does, to transfer
 *    RTT data via other channels, such as TCP/IP or UART.
 *
 *  Parameters
 *    BufferIndex  Index of Up-buffer to be used.
-*    pBuffer      Pointer to buffer provided by target application, to copy characters from RTT-up-buffer to.
-*    BufferSize   Size of the target application buffer.
+*    pBuffer      Pointer to buffer provided by target Application, to copy characters from RTT-up-buffer to.
+*    BufferSize   Size of the target Application buffer.
 *
 *  Return value
 *    Number of bytes that have been read.
@@ -655,8 +655,8 @@ unsigned SEGGER_RTT_ReadUpBufferNoLock(unsigned BufferIndex, void* pData, unsign
 *
 *  Parameters
 *    BufferIndex  Index of Down-buffer to be used (e.g. 0 for "Terminal").
-*    pBuffer      Pointer to buffer provided by target application, to copy characters from RTT-down-buffer to.
-*    BufferSize   Size of the target application buffer.
+*    pBuffer      Pointer to buffer provided by target Application, to copy characters from RTT-down-buffer to.
+*    BufferSize   Size of the target Application buffer.
 *
 *  Return value
 *    Number of bytes that have been read.
@@ -739,14 +739,14 @@ unsigned SEGGER_RTT_ReadNoLock(unsigned BufferIndex, void* pData, unsigned Buffe
 *
 *  Function description
 *    Reads characters from SEGGER real-time-terminal control block
-*    which have been previously stored by the application.
+*    which have been previously stored by the Application.
 *    Used to do the same operation that J-Link does, to transfer
 *    RTT data via other channels, such as TCP/IP or UART.
 *
 *  Parameters
 *    BufferIndex  Index of Up-buffer to be used.
-*    pBuffer      Pointer to buffer provided by target application, to copy characters from RTT-up-buffer to.
-*    BufferSize   Size of the target application buffer.
+*    pBuffer      Pointer to buffer provided by target Application, to copy characters from RTT-up-buffer to.
+*    BufferSize   Size of the target Application buffer.
 *
 *  Return value
 *    Number of bytes that have been read.
@@ -784,8 +784,8 @@ unsigned SEGGER_RTT_ReadUpBuffer(unsigned BufferIndex, void* pBuffer, unsigned B
 *
 *  Parameters
 *    BufferIndex  Index of Down-buffer to be used (e.g. 0 for "Terminal").
-*    pBuffer      Pointer to buffer provided by target application, to copy characters from RTT-down-buffer to.
-*    BufferSize   Size of the target application buffer.
+*    pBuffer      Pointer to buffer provided by target Application, to copy characters from RTT-down-buffer to.
+*    BufferSize   Size of the target Application buffer.
 *
 *  Return value
 *    Number of bytes that have been read.
@@ -813,7 +813,7 @@ unsigned SEGGER_RTT_Read(unsigned BufferIndex, void* pBuffer, unsigned BufferSiz
 *  Function description
 *    Stores a specified number of characters in SEGGER RTT
 *    control block.
-*    SEGGER_RTT_WriteWithOverwriteNoLock does not lock the application
+*    SEGGER_RTT_WriteWithOverwriteNoLock does not lock the Application
 *    and overwrites data if the data does not fit into the buffer.
 *
 *  Parameters
@@ -909,7 +909,7 @@ void SEGGER_RTT_WriteWithOverwriteNoLock(unsigned BufferIndex, const void* pBuff
 *  Function description
 *    Stores a specified number of characters in SEGGER RTT
 *    control block which is then read by the host.
-*    SEGGER_RTT_WriteSkipNoLock does not lock the application and
+*    SEGGER_RTT_WriteSkipNoLock does not lock the Application and
 *    skips all data, if the data does not fit into the buffer.
 *
 *  Parameters
@@ -1000,7 +1000,7 @@ unsigned SEGGER_RTT_WriteSkipNoLock(unsigned BufferIndex, const void* pBuffer, u
 *  Function description
 *    Stores a specified number of characters in SEGGER RTT
 *    control block inside a <Down> buffer.
-*    SEGGER_RTT_WriteDownBufferNoLock does not lock the application.
+*    SEGGER_RTT_WriteDownBufferNoLock does not lock the Application.
 *    Used to do the same operation that J-Link does, to transfer
 *    RTT data from other channels, such as TCP/IP or UART.
 *
@@ -1080,7 +1080,7 @@ unsigned SEGGER_RTT_WriteDownBufferNoLock(unsigned BufferIndex, const void* pBuf
 *  Function description
 *    Stores a specified number of characters in SEGGER RTT
 *    control block which is then read by the host.
-*    SEGGER_RTT_WriteNoLock does not lock the application.
+*    SEGGER_RTT_WriteNoLock does not lock the Application.
 *
 *  Parameters
 *    BufferIndex  Index of "Up"-buffer to be used (e.g. 0 for "Terminal").
@@ -1168,7 +1168,7 @@ unsigned SEGGER_RTT_WriteNoLock(unsigned BufferIndex, const void* pBuffer, unsig
 *  Additional information
 *    This function must not be called when J-Link might also do RTT.
 *    This function locks against all other RTT operations. I.e. during
-*    the write operation, writing from the application is also locked.
+*    the write operation, writing from the Application is also locked.
 *    If only one consumer writes to the down buffer,
 *    call SEGGER_RTT_WriteDownBufferNoLock() instead.
 */
@@ -1244,7 +1244,7 @@ unsigned SEGGER_RTT_WriteString(unsigned BufferIndex, const char* s) {
 *
 *  Function description
 *    Stores a single character/byte in SEGGER RTT buffer.
-*    SEGGER_RTT_PutCharSkipNoLock does not lock the application and
+*    SEGGER_RTT_PutCharSkipNoLock does not lock the Application and
 *    skips the byte, if it does not fit into the buffer.
 *
 *  Parameters
@@ -1893,7 +1893,7 @@ int SEGGER_RTT_SetFlagsDownBuffer(unsigned BufferIndex, unsigned Flags) {
 *
 *  Function description
 *    Initializes the RTT Control Block.
-*    Should be used in RAM targets, at start of the application.
+*    Should be used in RAM targets, at start of the Application.
 *
 */
 void SEGGER_RTT_Init (void) {

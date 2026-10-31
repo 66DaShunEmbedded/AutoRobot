@@ -1,11 +1,11 @@
 #pragma once
 
-#include <stm32f1xx_hal.h>
+#include "stm32f1xx_hal.h"
 
-namespace Modules
+namespace Hardware
 {
 
-class mg90s
+class Mg90s
 {
    public:
     struct Config
@@ -27,7 +27,7 @@ class mg90s
         float pulse_us  = 0.0f;
     };
 
-    explicit mg90s(const Config &init_config);
+    explicit Mg90s(const Config &init_config);
 
     void Init();
     void SetAngle(float angle_deg);

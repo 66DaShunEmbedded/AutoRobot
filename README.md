@@ -6,16 +6,16 @@ It includes basic LED blinking functionality.
 
 ## Application Code
 
-User-owned application code should be placed under `application/`.
+User-owned application code should be placed under `Application/`.
 CubeMX-generated code remains under `Core/`, while RTOS integration and diagnostics remain under `os/`.
 
-C++ source files directly under `application/` and `os/` are collected automatically
+C++ source files directly under `Application/` and `os/` are collected automatically
 with `wildcard`. Add C source files to `C_SOURCES` in the root `Makefile`.
 
 ## Code Style
 
 Use the repository's [`.clang-format`](.clang-format) configuration to format and keep user-owned code consistent.
-Apply it to code under `application/`, but do not reformat CubeMX-generated or third-party sources.
+Apply it to code under `Application/`, but do not reformat CubeMX-generated or third-party sources.
 
 ## Memory Allocation
 

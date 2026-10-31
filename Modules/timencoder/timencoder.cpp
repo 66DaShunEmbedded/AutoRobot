@@ -1,6 +1,6 @@
 #include "timencoder.hpp"
 
-namespace Modules
+namespace Hardware
 {
 TimEncoder::TimEncoder(const Config &init_config) { config = init_config; }
 
@@ -10,7 +10,7 @@ void TimEncoder::Init()
     last_count_ = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(config.tim));
 }
 
-int32_t TimEncoder::ReadDelta()
+int16_t TimEncoder::ReadDelta()
 {
     const uint16_t count = static_cast<uint16_t>(__HAL_TIM_GET_COUNTER(config.tim));
     const int16_t delta  = static_cast<int16_t>(static_cast<uint16_t>(count - last_count_));

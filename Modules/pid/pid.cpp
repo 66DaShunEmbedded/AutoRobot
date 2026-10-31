@@ -1,6 +1,6 @@
 #include "pid.hpp"
 
-namespace PID
+namespace Control
 {
 
 float Pid::update(float measurement)

@@ -1,9 +1,8 @@
 #include "cv_ar.hpp"
 
 #include "FreeRTOS.h"
-#include "task.h"
 
-namespace Modules
+namespace Control
 {
 
 CVReceiver::CVReceiver(UART_HandleTypeDef *uart) : uart_(uart) {}

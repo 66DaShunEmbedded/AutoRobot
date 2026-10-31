@@ -11,7 +11,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
@@ -22,7 +22,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Set the project name
-set(CMAKE_PROJECT_NAME RM2027-Template-F103)
+set(CMAKE_PROJECT_NAME AutoRobot)
 
 # Enable compile command to ease indexing with e.g. clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
@@ -38,9 +38,7 @@ include(CompileOptions.cmake)
 
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME}
-    application/mainTask.hpp
-    application/action.cpp
-    Modules/mpu6500.cpp)
+)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -52,13 +50,18 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # Add sources to executable
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE
-    application/app_entry.cpp
+file(GLOB_RECURSE MY_CPP_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/Application/Src/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Modules/*.cpp"
 )
+
+target_sources(AutoRobot PRIVATE ${MY_CPP_SOURCES})
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+        Modules
+        Application/Inc
 )
 
 # Add project symbols (macros)

@@ -32,7 +32,7 @@
 
 /* Defining MPU_WRAPPERS_INCLUDED_FROM_API_FILE prevents task.h from redefining
  * all the API functions to use the MPU wrappers.  That should only be done when
- * task.h is included from an application file. */
+ * task.h is included from an Application file. */
 #define MPU_WRAPPERS_INCLUDED_FROM_API_FILE
 
 /* FreeRTOS includes. */
@@ -600,7 +600,7 @@ static portTASK_FUNCTION_PROTO( prvIdleTask, pvParameters ) PRIVILEGED_FUNCTION;
  * including the stack pointed to by the TCB.
  *
  * This does not free memory allocated by the task itself (i.e. memory
- * allocated by calls to pvPortMalloc from within the tasks application code).
+ * allocated by calls to pvPortMalloc from within the tasks Application code).
  */
 #if ( INCLUDE_vTaskDelete == 1 )
 
@@ -3741,7 +3741,7 @@ void vTaskStartScheduler( void )
         /* In most cases, xPortStartScheduler() will not return. If it
          * returns pdTRUE then there was not enough heap memory available
          * to create either the Idle or the Timer task. If it returned
-         * pdFALSE, then the application called xTaskEndScheduler().
+         * pdFALSE, then the Application called xTaskEndScheduler().
          * Most ports don't implement xTaskEndScheduler() as there is
          * nothing to return to. */
     }
@@ -3800,7 +3800,7 @@ void vTaskEndScheduler( void )
     portDISABLE_INTERRUPTS();
     xSchedulerRunning = pdFALSE;
 
-    /* This function must be called from a task and the application is
+    /* This function must be called from a task and the Application is
      * responsible for deleting that task after the scheduler is stopped. */
     vPortEndScheduler();
 
@@ -4805,7 +4805,7 @@ BaseType_t xTaskIncrementTick( void )
         }
 
         /* Tasks of equal priority to the currently running task will share
-         * processing time (time slice) if preemption is on, and the application
+         * processing time (time slice) if preemption is on, and the Application
          * writer has not explicitly turned time slicing off. */
         #if ( ( configUSE_PREEMPTION == 1 ) && ( configUSE_TIME_SLICING == 1 ) )
         {
@@ -5082,7 +5082,7 @@ BaseType_t xTaskIncrementTick( void )
                  * protection here so count values are only valid until the timer
                  * overflows.  The guard against negative values is to protect
                  * against suspect run time stat counter implementations - which
-                 * are provided by the application, not the kernel. */
+                 * are provided by the Application, not the kernel. */
                 if( ulTotalRunTime[ 0 ] > ulTaskSwitchedInTime[ 0 ] )
                 {
                     pxCurrentTCB->ulRunTimeCounter += ( ulTotalRunTime[ 0 ] - ulTaskSwitchedInTime[ 0 ] );
@@ -5183,7 +5183,7 @@ BaseType_t xTaskIncrementTick( void )
                      * protection here so count values are only valid until the timer
                      * overflows.  The guard against negative values is to protect
                      * against suspect run time stat counter implementations - which
-                     * are provided by the application, not the kernel. */
+                     * are provided by the Application, not the kernel. */
                     if( ulTotalRunTime[ xCoreID ] > ulTaskSwitchedInTime[ xCoreID ] )
                     {
                         pxCurrentTCBs[ xCoreID ]->ulRunTimeCounter += ( ulTotalRunTime[ xCoreID ] - ulTaskSwitchedInTime[ xCoreID ] );
@@ -5309,7 +5309,7 @@ void vTaskPlaceOnUnorderedEventList( List_t * pxEventList,
 
         configASSERT( pxEventList );
 
-        /* This function should not be called by application code hence the
+        /* This function should not be called by Application code hence the
          * 'Restricted' in its name.  It is not part of the public API.  It is
          * designed for use by kernel code, and has special calling requirements -
          * it should be called with the scheduler suspended. */
@@ -5719,7 +5719,7 @@ void vTaskMissedYield( void )
             #if ( configUSE_PASSIVE_IDLE_HOOK == 1 )
             {
                 /* Call the user defined function from within the idle task.  This
-                 * allows the application designer to add background functionality
+                 * allows the Application designer to add background functionality
                  * without the overhead of a separate task.
                  *
                  * This hook is intended to manage core activity such as disabling cores that go idle.
@@ -5760,7 +5760,7 @@ static portTASK_FUNCTION( prvIdleTask, pvParameters )
 
     #if ( configNUMBER_OF_CORES > 1 )
     {
-        /* SMP all cores start up in the idle task. This initial yield gets the application
+        /* SMP all cores start up in the idle task. This initial yield gets the Application
          * tasks started. */
         taskYIELD();
     }
@@ -5838,7 +5838,7 @@ static portTASK_FUNCTION( prvIdleTask, pvParameters )
                     xExpectedIdleTime = prvGetExpectedIdleTime();
 
                     /* Define the following macro to set xExpectedIdleTime to 0
-                     * if the application does not want
+                     * if the Application does not want
                      * portSUPPRESS_TICKS_AND_SLEEP() to be called. */
                     configPRE_SUPPRESS_TICKS_AND_SLEEP_PROCESSING( xExpectedIdleTime );
 
@@ -5865,7 +5865,7 @@ static portTASK_FUNCTION( prvIdleTask, pvParameters )
         #if ( ( configNUMBER_OF_CORES > 1 ) && ( configUSE_PASSIVE_IDLE_HOOK == 1 ) )
         {
             /* Call the user defined function from within the idle task.  This
-             * allows the application designer to add background functionality
+             * allows the Application designer to add background functionality
              * without the overhead of a separate task.
              *
              * This hook is intended to manage core activity such as disabling cores that go idle.
@@ -5884,7 +5884,7 @@ static portTASK_FUNCTION( prvIdleTask, pvParameters )
     eSleepModeStatus eTaskConfirmSleepModeStatus( void )
     {
         #if ( INCLUDE_vTaskSuspend == 1 )
-            /* The idle task exists in addition to the application tasks. */
+            /* The idle task exists in addition to the Application tasks. */
             const UBaseType_t uxNonApplicationTasks = configNUMBER_OF_CORES;
         #endif /* INCLUDE_vTaskSuspend */
 
@@ -8577,7 +8577,7 @@ static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
 /*
  * This is the kernel provided implementation of vApplicationGetIdleTaskMemory()
  * to provide the memory that is used by the Idle task. It is used when
- * configKERNEL_PROVIDED_STATIC_MEMORY is set to 1. The application can provide
+ * configKERNEL_PROVIDED_STATIC_MEMORY is set to 1. The Application can provide
  * it's own implementation of vApplicationGetIdleTaskMemory by setting
  * configKERNEL_PROVIDED_STATIC_MEMORY to 0 or leaving it undefined.
  */
@@ -8618,7 +8618,7 @@ static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
 /*
  * This is the kernel provided implementation of vApplicationGetTimerTaskMemory()
  * to provide the memory that is used by the Timer service task. It is used when
- * configKERNEL_PROVIDED_STATIC_MEMORY is set to 1. The application can provide
+ * configKERNEL_PROVIDED_STATIC_MEMORY is set to 1. The Application can provide
  * it's own implementation of vApplicationGetTimerTaskMemory by setting
  * configKERNEL_PROVIDED_STATIC_MEMORY to 0 or leaving it undefined.
  */
@@ -8639,7 +8639,7 @@ static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
 
 /*
  * Reset the state in this file. This state is normally initialized at start up.
- * This function must be called by the application before restarting the
+ * This function must be called by the Application before restarting the
  * scheduler.
  */
 void vTaskResetState( void )

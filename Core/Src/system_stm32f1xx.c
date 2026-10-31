@@ -5,7 +5,7 @@
   * @brief   CMSIS Cortex-M3 Device Peripheral Access Layer System Source File.
   * 
   * 1.  This file provides two functions and one global variable to be called from 
-  *     user application:
+  *     user Application:
   *      - SystemInit(): Setups the system clock (System clock source, PLL Multiplier
   *                      factors, AHB/APBx prescalers and Flash settings). 
   *                      This function is called at startup just after reset and 
@@ -13,7 +13,7 @@
   *                      the "startup_stm32f1xx_xx.s" file.
   *
   *      - SystemCoreClock variable: Contains the core clock (HCLK), it can be used
-  *                                  by the user application to setup the SysTick 
+  *                                  by the user Application to setup the SysTick
   *                                  timer or configure other parameters.
   *                                     
   *      - SystemCoreClockUpdate(): Updates the variable SystemCoreClock and must
@@ -75,12 +75,12 @@
 
 #if !defined  (HSE_VALUE) 
   #define HSE_VALUE               8000000U /*!< Default value of the External oscillator in Hz.
-                                                This value can be provided and adapted by the user application. */
+                                                This value can be provided and adapted by the user Application. */
 #endif /* HSE_VALUE */
 
 #if !defined  (HSI_VALUE)
   #define HSI_VALUE               8000000U /*!< Default value of the Internal oscillator in Hz.
-                                                This value can be provided and adapted by the user application. */
+                                                This value can be provided and adapted by the user Application. */
 #endif /* HSI_VALUE */
 
 /*!< Uncomment the following line if you need to use external SRAM  */ 
@@ -189,7 +189,7 @@ void SystemInit (void)
 /**
   * @brief  Update SystemCoreClock variable according to Clock Register Values.
   *         The SystemCoreClock variable contains the core clock (HCLK), it can
-  *         be used by the user application to setup the SysTick timer or configure
+  *         be used by the user Application to setup the SysTick timer or configure
   *         other parameters.
   *           
   * @note   Each time the core clock (HCLK) changes, this function must be called

@@ -2,9 +2,9 @@
  * @file app_entry.cpp
  */
 
+#include "../Inc/mainTask.hpp"
 #include "FreeRTOS.h"
 #include "main.h"
-#include "mainTask.hpp"
 #include "task.h"
 
 StackType_t status_process_task_stack[256];
@@ -28,7 +28,7 @@ namespace
 }  // namespace
 
 /**
- * @brief Start the application
+ * @brief Start the Application
  */
 void StartApplication()
 {

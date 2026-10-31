@@ -1,8 +1,8 @@
 #pragma once
 
-#include <stm32f1xx_hal.h>
+#include "stm32f1xx_hal.h"
 
-namespace Modules
+namespace Hardware
 {
 
 class Mpu6500
@@ -64,7 +64,7 @@ class Mpu6500
     void WriteRegister(uint8_t reg, uint8_t value);
     uint8_t ReadRegister(uint8_t reg);
 
-    inline void CsHigh() { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_SET); }
-    inline void CsLow() { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_RESET); }
+    void CsHigh() const { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_SET); }
+    void CsLow() const { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_RESET); }
 };
 }  // namespace Modules

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace PID
+namespace Control
 {
 
 class Pid

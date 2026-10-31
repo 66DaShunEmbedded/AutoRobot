@@ -9,7 +9,7 @@
 *                                                                    *
 **********************************************************************
 *                                                                    *
-*       SEGGER SystemView * Real-time application analysis           *
+*       SEGGER SystemView * Real-time Application analysis           *
 *                                                                    *
 **********************************************************************
 *                                                                    *

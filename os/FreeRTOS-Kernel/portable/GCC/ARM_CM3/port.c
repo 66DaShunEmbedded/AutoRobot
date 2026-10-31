@@ -112,7 +112,7 @@ typedef void ( * portISR_t )( void );
 
 /*
  * Setup the timer to generate the tick interrupts.  The implementation in this
- * file is weak to allow application writers to change the timer used to
+ * file is weak to allow Application writers to change the timer used to
  * generate the tick interrupt.
  */
 void vPortSetupTimerInterrupt( void );
@@ -208,7 +208,7 @@ static void prvTaskExitError( void )
      * should instead call vTaskDelete( NULL ).
      *
      * Artificially force an assert() to be triggered if configASSERT() is
-     * defined, then stop here so application writers can catch the error. */
+     * defined, then stop here so Application writers can catch the error. */
     configASSERT( uxCriticalNesting == ~0UL );
     portDISABLE_INTERRUPTS();
 
@@ -268,7 +268,7 @@ static void prvPortStartFirstTask( void )
  */
 BaseType_t xPortStartScheduler( void )
 {
-    /* An application can install FreeRTOS interrupt handlers in one of the
+    /* An Application can install FreeRTOS interrupt handlers in one of the
      * following ways:
      * 1. Direct Routing - Install the functions vPortSVCHandler and
      *    xPortPendSVHandler for SVCall and PendSV interrupts respectively.
@@ -284,9 +284,9 @@ BaseType_t xPortStartScheduler( void )
     {
         const portISR_t * const pxVectorTable = portSCB_VTOR_REG;
 
-        /* Validate that the application has correctly installed the FreeRTOS
+        /* Validate that the Application has correctly installed the FreeRTOS
          * handlers for SVCall and PendSV interrupts. We do not check the
-         * installation of the SysTick handler because the application may
+         * installation of the SysTick handler because the Application may
          * choose to drive the RTOS tick using a timer other than the SysTick
          * timer by overriding the weak function vPortSetupTimerInterrupt().
          *
@@ -296,7 +296,7 @@ BaseType_t xPortStartScheduler( void )
          *
          * Systems with a configurable address for the interrupt vector table
          * can also encounter assertion failures or even system faults here if
-         * VTOR is not set correctly to point to the application's vector table. */
+         * VTOR is not set correctly to point to the Application's vector table. */
         configASSERT( pxVectorTable[ portVECTOR_INDEX_SVC ] == vPortSVCHandler );
         configASSERT( pxVectorTable[ portVECTOR_INDEX_PENDSV ] == xPortPendSVHandler );
     }
@@ -404,7 +404,7 @@ BaseType_t xPortStartScheduler( void )
 
     /* Should never get here as the tasks will now be executing!  Call the task
      * exit error function to prevent compiler warnings about a static function
-     * not being called in the case that the application writer overrides this
+     * not being called in the case that the Application writer overrides this
      * functionality by defining configTASK_RETURN_ADDRESS.  Call
      * vTaskSwitchContext() so link time optimisation does not remove the
      * symbol. */
@@ -812,7 +812,7 @@ __attribute__( ( weak ) ) void vPortSetupTimerInterrupt( void )
          * to be pre-emption priority bits.  The following assertion will fail if
          * this is not the case (if some bits represent a sub-priority).
          *
-         * If the application only uses CMSIS libraries for interrupt
+         * If the Application only uses CMSIS libraries for interrupt
          * configuration then the correct setting can be achieved on all Cortex-M
          * devices by calling NVIC_SetPriorityGrouping( 0 ); before starting the
          * scheduler.  Note however that some vendor specific peripheral libraries

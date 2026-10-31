@@ -2,30 +2,27 @@
 
 #include "FreeRTOS.h"
 #include "action.hpp"
-#include "balance.hpp"
-#include "cv_ar.hpp"
-#include "drv8874.hpp"
-#include "gpio.h"
-#include "main.h"
-#include "mg370.hpp"
-#include "mg90s.hpp"
-#include "mpu6500.hpp"
+#include "cv_ar/cv_ar.hpp"
+#include "drv8874/drv8874.hpp"
+#include "mg370/Mg370.hpp"
+#include "mpu6500/mpu6500.hpp"
+#include "servo/mg90s.hpp"
 #include "spi.h"
 #include "task.h"
 #include "tim.h"
-#include "timencoder.hpp"
+#include "timencoder/timencoder.hpp"
 
 namespace MainTask
 {
 namespace
 {
 ARController controller;
-Modules::CVReceiver cv_receiver(&huart3);
-Modules::Mpu6500 mpu(Modules::Mpu6500::Config{&hspi2,       // spi
+Control::CVReceiver cv_receiver(&huart3);
+Hardware::Mpu6500 mpu(Hardware::Mpu6500::Config{&hspi2,       // spi
                                               GPIOB,        // cs_port
                                               GPIO_PIN_12,  // cs_pin
-                                              Modules::Mpu6500::Gyro::DPS_2000,
-                                              Modules::Mpu6500::Accel::G_8});
+                                              Hardware::Mpu6500::Gyro::DPS_2000,
+                                              Hardware::Mpu6500::Accel::G_8});
 extern "C"
 {
     extern TIM_HandleTypeDef htim1;  // 两个电机的PWM
@@ -34,11 +31,11 @@ extern "C"
 }
 }  // namespace
 
-Modules::mg90s servo1({&htim4,           // pwm_tim
+Hardware::Mg90s servo1({&htim4,           // pwm_tim
                        TIM_CHANNEL_3});  // Example servo initialization
 
 // 电机1
-Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
+Hardware::Drv8874 motor1_driver(Hardware::Drv8874::Config{
     &htim1,         // pwm_tim
     TIM_CHANNEL_1,  // pwm_channel
     GPIOA,          // ph_port
@@ -46,14 +43,14 @@ Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
     false,          // invert
 });
 
-Modules::TimEncoder motor1_encoder(Modules::TimEncoder::Config{
+Hardware::TimEncoder motor1_encoder(Hardware::TimEncoder::Config{
     &htim2,  // tim
     false,   // invert
 });
 
-Modules::mg370 motor1(motor1_driver, motor1_encoder);
+Hardware::Mg370 motor1(motor1_driver, motor1_encoder);
 
-Modules::Drv8874 motor2_driver(Modules::Drv8874::Config{
+Hardware::Drv8874 motor2_driver(Hardware::Drv8874::Config{
     &htim1,         // pwm_tim
     TIM_CHANNEL_2,  // pwm_channel
     GPIOA,          // ph_port
@@ -61,12 +58,12 @@ Modules::Drv8874 motor2_driver(Modules::Drv8874::Config{
     false,          // invert
 });
 
-Modules::TimEncoder motor2_encoder(Modules::TimEncoder::Config{
+Hardware::TimEncoder motor2_encoder(Hardware::TimEncoder::Config{
     &htim3,  // tim
     false,   // invert
 });
 
-Modules::mg370 motor2(motor2_driver, motor2_encoder);
+Hardware::Mg370 motor2(motor2_driver, motor2_encoder);
 
 StackType_t motor_task_stack[256];
 StaticTask_t motor_task_tcb;
@@ -134,7 +131,7 @@ void commandProcessTask(void *parameters)
 
                     break;
                 case MainTask::CommandState::POS1_RELEASED:
-                    Modules::releaseBallDown();
+                    Control::releaseBallDown();
                     vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5000));
                     controller.command = MainTask::CommandState::POS2_WALKING;
                     break;
@@ -142,7 +139,7 @@ void commandProcessTask(void *parameters)
                     // Handle POS2_WALKING command
                     break;
                 case MainTask::CommandState::POS2_RELEASED:
-                    Modules::releaseBallUp();
+                    Control::releaseBallUp();
                     vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5000));
                     controller.command = MainTask::CommandState::IDLE;
                     break;
@@ -150,7 +147,7 @@ void commandProcessTask(void *parameters)
         }
         else if (controller.state == MainTask::MainTaskState::PAUSED)
         {
-            Modules::resetRelease();
+            Control::resetRelease();
         }
         vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5));
     }
@@ -174,7 +171,7 @@ void testMotorTask(void *parameters)
     {
         motor1.Update();
         motor2.Update();
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Modules::kControlPeriodMs));
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Hardware::kControlPeriodMs));
     }
 }
 
@@ -185,7 +182,7 @@ void testIMUTask(void *parameters)
     mpu.ReadDMAData();
     while (true)
     {
-        vTaskDelay(pdMS_TO_TICKS(Modules::kControlPeriodMs));
+        vTaskDelay(pdMS_TO_TICKS(Hardware::kControlPeriodMs));
     }
 }
 

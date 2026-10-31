@@ -1,12 +1,11 @@
 #include "action.hpp"
 
-#include "drv8874.hpp"
-#include "mg370.hpp"
-#include "mg90s.hpp"
-#include "timencoder.hpp"
+#include "drv8874/drv8874.hpp"
+#include "servo/Mg90s.hpp"
+#include "timencoder/timencoder.hpp"
+#include "mg370/mg370.hpp"
 
-
-namespace Modules
+namespace Control
 {
 extern "C"
 {
@@ -16,7 +15,7 @@ extern "C"
     extern TIM_HandleTypeDef htim4;  // 舵机 PWM
 }
 
-Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
+Hardware::Drv8874 motor1_driver(Hardware::Drv8874::Config{
     &htim1,         // pwm_tim
     TIM_CHANNEL_1,  // pwm_channel
     GPIOC,          // ph_port
@@ -24,19 +23,19 @@ Modules::Drv8874 motor1_driver(Modules::Drv8874::Config{
     false,          // invert
 });
 
-Modules::TimEncoder motor1_encoder(Modules::TimEncoder::Config{
+Hardware::TimEncoder motor1_encoder(Hardware::TimEncoder::Config{
     &htim2,  // tim
     false,   // invert
 });
 
-Modules::mg370 motor1(motor1_driver, motor1_encoder);
+Hardware::Mg370 motor1(motor1_driver, motor1_encoder);
 
-Modules::mg90s down(Modules::mg90s::Config{
+Hardware::Mg90s down(Hardware::Mg90s::Config{
     &htim4,
     TIM_CHANNEL_3,
 });
 
-Modules::mg90s up(Modules::mg90s::Config{
+Hardware::Mg90s up(Hardware::Mg90s::Config{
     &htim4,
     TIM_CHANNEL_4,
 });
