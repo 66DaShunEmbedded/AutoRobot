@@ -33,4 +33,4 @@ void Drv8874::SetDuty(float duty)
     __HAL_TIM_SET_COMPARE(config.pwm_tim, config.pwm_channel, crr);
 }
 
-}  // namespace Modules
+}  // namespace Hardware

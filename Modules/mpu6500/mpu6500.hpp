@@ -67,4 +67,4 @@ class Mpu6500
     void CsHigh() const { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_SET); }
     void CsLow() const { HAL_GPIO_WritePin(config.cs_port, config.cs_pin, GPIO_PIN_RESET); }
 };
-}  // namespace Modules
+}  // namespace Hardware

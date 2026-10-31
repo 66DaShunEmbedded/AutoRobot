@@ -42,4 +42,4 @@ class Mg90s
     State state;
 };
 
-}  // namespace Modules
+}  // namespace Hardware

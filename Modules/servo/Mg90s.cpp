@@ -46,4 +46,4 @@ void Mg90s::SetPulseUs(float pulse_us)
     __HAL_TIM_SET_COMPARE(config.tim, config.channel, crr);
 }
 
-}  // namespace Modules
+}  // namespace Hardware

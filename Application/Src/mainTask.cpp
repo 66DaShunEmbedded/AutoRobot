@@ -4,7 +4,7 @@
 #include "action.hpp"
 #include "cv_ar/cv_ar.hpp"
 #include "drv8874/drv8874.hpp"
-#include "mg370/Mg370.hpp"
+#include "mg370/mg370.hpp"
 #include "mpu6500/mpu6500.hpp"
 #include "servo/mg90s.hpp"
 #include "spi.h"
@@ -19,10 +19,10 @@ namespace
 ARController controller;
 Control::CVReceiver cv_receiver(&huart3);
 Hardware::Mpu6500 mpu(Hardware::Mpu6500::Config{&hspi2,       // spi
-                                              GPIOB,        // cs_port
-                                              GPIO_PIN_12,  // cs_pin
-                                              Hardware::Mpu6500::Gyro::DPS_2000,
-                                              Hardware::Mpu6500::Accel::G_8});
+                                                GPIOB,        // cs_port
+                                                GPIO_PIN_12,  // cs_pin
+                                                Hardware::Mpu6500::Gyro::DPS_2000,
+                                                Hardware::Mpu6500::Accel::G_8});
 extern "C"
 {
     extern TIM_HandleTypeDef htim1;  // 两个电机的PWM
@@ -32,7 +32,7 @@ extern "C"
 }  // namespace
 
 Hardware::Mg90s servo1({&htim4,           // pwm_tim
-                       TIM_CHANNEL_3});  // Example servo initialization
+                        TIM_CHANNEL_3});  // Example servo initialization
 
 // 电机1
 Hardware::Drv8874 motor1_driver(Hardware::Drv8874::Config{

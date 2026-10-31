@@ -1,22 +1,17 @@
 #pragma once
 
-#include "stm32f1xx_hal.h"
-
 #include "drv8874/drv8874.hpp"
 #include "pid/pid.hpp"
+#include "stm32f1xx_hal.h"
 #include "timencoder/timencoder.hpp"
 
 namespace Hardware
 {
-namespace
-{
-
 // 编码器每圈输出 500 个周期， 采用正交 x4 计数，减速比34，输出轴每圈计数 = 500 × 4 × 34
 constexpr float kCountsPerRev         = 500.0f * 4.0f * 34.0f;
 constexpr uint32_t kFeedbackTimeoutMs = 200U;
 constexpr uint32_t kControlPeriodMs   = 15U;                         // 370MotorTask延时 ms
 constexpr float kControlPeriodS       = kControlPeriodMs / 1000.0f;  // s
-}  // namespace
 class Mg370
 {
    public:
@@ -44,4 +39,4 @@ class Mg370
     uint32_t last_feedback_tick_ = 0U;
 };
 
-}  // namespace Modules
+}  // namespace Hardware

@@ -10,8 +10,8 @@
 
 #pragma once
 
-#include "stm32f1xx_hal.h"
 #include "motor_driver.hpp"
+#include "stm32f1xx_hal.h"
 
 namespace Hardware
 {
@@ -34,4 +34,4 @@ class Drv8874 : public MotorDriver
     void SetDuty(float duty) override;
 };
 
-}  // namespace Modules
+}  // namespace Hardware

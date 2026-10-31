@@ -14,4 +14,4 @@ class Encoder
     virtual int16_t ReadDelta() = 0;  // 距离上次调用的计数增量，带正负
 };
 
-}  // namespace Modules
+}  // namespace Hardware

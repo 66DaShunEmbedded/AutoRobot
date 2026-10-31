@@ -39,4 +39,4 @@ float Pid::Clamp(float value, float limit)
         return value;
 }
 
-}  // namespace PID
+}  // namespace Control

@@ -33,4 +33,4 @@ class CVReceiver
     CVData data_{};
 };
 
-}  // namespace Modules
+}  // namespace Control

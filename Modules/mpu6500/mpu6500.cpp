@@ -150,4 +150,4 @@ void Mpu6500::ParseDMAData()
 
 void Mpu6500::HandleTransferError() { CsHigh(); }
 
-}  // namespace Modules
+}  // namespace Hardware

@@ -18,4 +18,4 @@ int16_t TimEncoder::ReadDelta()
 
     return config.invert ? -delta : delta;
 }
-}  // namespace Modules
+}  // namespace Hardware

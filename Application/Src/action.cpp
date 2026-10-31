@@ -1,9 +1,9 @@
 #include "action.hpp"
 
 #include "drv8874/drv8874.hpp"
+#include "mg370/mg370.hpp"
 #include "servo/Mg90s.hpp"
 #include "timencoder/timencoder.hpp"
-#include "mg370/mg370.hpp"
 
 namespace Control
 {
@@ -50,4 +50,4 @@ void resetRelease()
     up.SetAngle(90.0);
 }
 
-}  // namespace Modules
+}  // namespace Control

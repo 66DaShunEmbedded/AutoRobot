@@ -1,8 +1,7 @@
 #pragma once
 
-#include "stm32f1xx_hal.h"
-
 #include "encoder.hpp"
+#include "stm32f1xx_hal.h"
 
 namespace Hardware
 {
@@ -22,4 +21,4 @@ class TimEncoder : public Encoder
     void Init();
     virtual int16_t ReadDelta() override;
 };
-}  // namespace Modules
+}  // namespace Hardware

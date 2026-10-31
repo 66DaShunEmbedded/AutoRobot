@@ -1,4 +1,4 @@
-#include "Mg370.hpp"
+#include "mg370.hpp"
 
 #include <cmath>
 
@@ -69,4 +69,4 @@ void Mg370::Update()
     driver_.SetDuty(state.duty);
 }
 
-}  // namespace Modules
+}  // namespace Hardware

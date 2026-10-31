@@ -42,4 +42,4 @@ class Pid
    private:
     float Clamp(float value, float limit);
 };
-}  // namespace PID
+}  // namespace Control
