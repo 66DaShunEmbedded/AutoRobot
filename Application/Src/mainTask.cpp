@@ -1,13 +1,15 @@
 #include "mainTask.hpp"
 
+#include <math.h>
+
 #include "FreeRTOS.h"
 #include "action.hpp"
+#include "balance.hpp"
 #include "cv_ar/cv_ar.hpp"
 #include "drv8874/drv8874.hpp"
 #include "mg370/mg370.hpp"
-#include "mpu6500/mpu6500.hpp"
+#include "pos.hpp"
 #include "servo/mg90s.hpp"
-#include "spi.h"
 #include "task.h"
 #include "tim.h"
 #include "timencoder/timencoder.hpp"
@@ -18,11 +20,7 @@ namespace
 {
 ARController controller;
 Control::CVReceiver cv_receiver(&huart3);
-Hardware::Mpu6500 mpu(Hardware::Mpu6500::Config{&hspi2,       // spi
-                                                GPIOB,        // cs_port
-                                                GPIO_PIN_12,  // cs_pin
-                                                Hardware::Mpu6500::Gyro::DPS_2000,
-                                                Hardware::Mpu6500::Accel::G_8});
+
 extern "C"
 {
     extern TIM_HandleTypeDef htim1;  // 两个电机的PWM
@@ -65,14 +63,28 @@ Hardware::TimEncoder motor2_encoder(Hardware::TimEncoder::Config{
 
 Hardware::Mg370 motor2(motor2_driver, motor2_encoder);
 
-StackType_t motor_task_stack[256];
-StaticTask_t motor_task_tcb;
+Control::BalanceDrive balance_controller(motor1, motor2, {});
+// Control::Pid pos_pid(1, 0.0, 0.0, 10.0f, 1.0f, 0.001);
+Control::Pid speed_pid(0.012, 0.005, 0.0, 0.15f, 0.05f, 0.001);
+Control::Pid yaw_pid(0.5, 0.0, 0.0, 1.0f, 1.0f, 0.001);
+
+float kp_pitch            = 6.2f;
+float kd_gyro             = 0.127f;
+static float target_angle = 0.0f;
+static float currentSpeed = 0.0f;
+static float gyro         = 0.0f;
+static float dt           = 0.001f;
+float gyro_alpha          = 0.4f;
+float speed_alpha         = 0.98f;
+float currentPos          = 0.0f;
+static float kMaxPos      = 1.0f;
 
 void statusProcessTask(void *parameters)
 {
     static_cast<void>(parameters);
     GPIO_PinState lastBtnState    = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_1);
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+
     while (1)
     {
         GPIO_PinState btnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_1);
@@ -91,28 +103,101 @@ void statusProcessTask(void *parameters)
     }
 }
 
+void initTask(void *parameters)
+{
+    static_cast<void>(parameters);
+    if (HAL_UART_RegisterRxEventCallback(&huart3, RxCompleteCallback) != HAL_OK || cv_receiver.start() != HAL_OK)
+        Error_Handler();
+    while (1)
+    {
+        // HAL_UART_Receive(&huart3, buf, sizeof(buf), HAL_MAX_DELAY);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+
 void balanceTask(void *parameters)
 {
     static_cast<void>(parameters);
-    TickType_t pxPreviousWakeTime = xTaskGetTickCount();
-
+    balance_controller.init();
     while (1)
     {
         if (controller.state == MainTask::MainTaskState::RESUMED)
-        {
-            // ...
-
-            // TODO: 小车达到直立状态
-            if (0)
-            {
-                controller.state =
-                    controller.cmdReceived ? MainTask::MainTaskState::RUNNING : MainTask::MainTaskState::WAITING;
-                controller.command = MainTask::CommandState::IDLE;
-            }
-        }
-        vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(1));
+            balance_controller.update(getPosition());
+        else if (controller.state == MainTask::MainTaskState::PAUSED)
+            balance_controller.stop();
+        vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
+// void balanceTask(void *parameters)
+// {
+//     static_cast<void>(parameters);
+//     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+//     motor1_driver.Init();
+//     motor1_encoder.Init();
+
+//     motor2_driver.Init();
+//     motor2_encoder.Init();
+//     while (1)
+//     {
+//         if (controller.state == MainTask::MainTaskState::RESUMED)
+//         {
+//             // pos_pid.setTarget(0.0f);
+//             yaw_pid.setTarget(0.0f);
+
+//             Position pos = getPosition();
+
+//             motor1.Update();
+//             motor2.Update();
+
+//             gyro         = gyro_alpha * gyro + (1.0f - gyro_alpha) * pos.gyro_x;
+//             float ground = (motor1.state.rpm - motor2.state.rpm) * M_PI / 60.0f + pos.gyro_x;
+//             currentSpeed = speed_alpha * currentSpeed + (1.0f - speed_alpha) * ground;
+
+//             speed_pid.setTarget(0.0);
+//             // target_angle = 0.0f;
+
+//             // if (fabs(pos.gyro_x) < 0.3f && fabs(pos.pitch) < 0.2f)
+//             target_angle = -speed_pid.update(currentSpeed);
+
+//             float gyro_output = -kd_gyro * gyro + kp_pitch * (target_angle - pos.pitch);
+
+//             if (gyro_output > 1.0f)
+//                 gyro_output = 1.0f;
+//             if (gyro_output < -1.0f)
+//                 gyro_output = -1.0f;
+
+//             // pitch_pid.setTarget(-target_angle);
+//             // float pitch_output = pitch_pid.update(pos.pitch);
+
+//             // float pitch_output = pitch_pid.update(pos.pitch);
+//             // gyro_pid.setTarget(pitch_output);
+//             // float gyro_output = gyro_pid.update(pitch_rate);
+
+//             float yaw_output = yaw_pid.update(pos.yaw);
+
+//             motor1.setDuty(-gyro_output + yaw_output);
+//             motor2.setDuty(gyro_output + yaw_output);
+//             if (0)
+//             {
+//                 controller.state =
+//                     controller.cmdReceived ? MainTask::MainTaskState::RUNNING : MainTask::MainTaskState::WAITING;
+//                 controller.command = MainTask::CommandState::IDLE;
+//             }
+//         }
+//         else if (controller.state == MainTask::MainTaskState::PAUSED)
+//         {
+//             motor1.Stop();
+//             motor2.Stop();
+//             // pos_pid.Reset();
+//             speed_pid.Reset();
+//             yaw_pid.Reset();
+
+//             currentPos   = 0.0f;
+//             currentSpeed = 0.0f;
+//         }
+//         vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(1));
+//     }
+// }
 
 void commandProcessTask(void *parameters)
 {
@@ -153,39 +238,6 @@ void commandProcessTask(void *parameters)
     }
 }
 
-void testMotorTask(void *parameters)
-{
-    static_cast<void>(parameters);
-    motor1_driver.Init();
-    motor1_encoder.Init();
-
-    motor2_driver.Init();
-    motor2_encoder.Init();
-    // 开始输出为0的PWM以及开始读取数据
-
-    motor1.SetTargetRpm(150.0f);
-    motor2.SetTargetRpm(-150.0f);
-    TickType_t last_wake = xTaskGetTickCount();
-
-    while (true)
-    {
-        motor1.Update();
-        motor2.Update();
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(Hardware::kControlPeriodMs));
-    }
-}
-
-void testIMUTask(void *parameters)
-{
-    static_cast<void>(parameters);
-    mpu.Init();
-    mpu.ReadDMAData();
-    while (true)
-    {
-        vTaskDelay(pdMS_TO_TICKS(Hardware::kControlPeriodMs));
-    }
-}
-
 void testServoTask(void *parameters)
 {
     static_cast<void>(parameters);
@@ -194,33 +246,29 @@ void testServoTask(void *parameters)
     servo1.SetAngle(0);
     while (true)
     {
-        servo1.SetAngle(90);
+        servo1.deltaAngle(180);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
-        servo1.SetAngle(-90);
+        servo1.deltaAngle(-90);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
+        servo1.SetAngle(180);
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
+        servo1.deltaAngle(-180);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
     }
 }
 
-extern "C" void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
+void RxCompleteCallback(UART_HandleTypeDef *huart, uint16_t size)
 {
     if (huart == &huart3)
     {
-        if (!controller.cmdReceived)
+        if (cv_receiver.onReceive(size) && !controller.cmdReceived)
         {
-            cv_receiver.onReceive(size);
             controller.targetQueue[0] = cv_receiver.getData().position1;
             controller.targetQueue[1] = cv_receiver.getData().position2;
             controller.cmdReceived    = true;
         }
-    }
-}
-
-extern "C" void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
-{
-    if (hspi == &hspi2)  // 换成你实际接 MPU6500 的 hspi 句柄
-    {
-        mpu.ParseDMAData();  // 直接拉高 CS 并解析数据！
-        mpu.ReadDMAData();
+        if (cv_receiver.start() != HAL_OK)
+            Error_Handler();
     }
 }
 

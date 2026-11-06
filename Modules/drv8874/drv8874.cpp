@@ -12,11 +12,6 @@ void Drv8874::Init() const
 
 void Drv8874::SetDuty(float duty)
 {
-    if (config.invert)
-    {
-        duty = -duty;
-    }
-
     if (duty > 1)
         duty = 1;
     else if (duty < -1)

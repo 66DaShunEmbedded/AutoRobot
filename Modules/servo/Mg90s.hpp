@@ -13,12 +13,11 @@ class Mg90s
         TIM_HandleTypeDef *tim = nullptr;  // 定时器句柄，例如 &htim4
         uint32_t channel       = 0U;       // 定时器通道，例如 TIM_CHANNEL_3
 
-        // 默认赋予 MG90S 标准物理参数，实例化时可省略不填
-        float period_us     = 20000.0f;  // PWM 周期：50Hz 对应 20000us
-        float min_angle_deg = 1.0f;      // 最小角度 (deg)
-        float max_angle_deg = 180.0f;    // 最大角度 (deg)
-        float min_pulse_us  = 500.0f;    // 0度对应脉宽 (us)
-        float max_pulse_us  = 2500.0f;   // 180度对应脉宽 (us)
+        float period_us     = 20000.0f;
+        float min_angle_deg = 0.0f;
+        float max_angle_deg = 180.0f;
+        float min_pulse_us  = 500.0f;
+        float max_pulse_us  = 2500.0f;
     };
 
     struct State
@@ -31,6 +30,7 @@ class Mg90s
 
     void Init();
     void SetAngle(float angle_deg);
+    void deltaAngle(float delta_deg);
     void SetPulseUs(float pulse_us);
 
     // 只读获取当前状态与配置，防止外部直接篡改

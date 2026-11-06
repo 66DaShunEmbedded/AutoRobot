@@ -17,6 +17,26 @@ with `wildcard`. Add C source files to `C_SOURCES` in the root `Makefile`.
 Use the repository's [`.clang-format`](.clang-format) configuration to format and keep user-owned code consistent.
 Apply it to code under `Application/`, but do not reformat CubeMX-generated or third-party sources.
 
+## Balance Control
+
+The balance task in `Application/Src/mainTask.cpp` schedules the control loop and
+selects the motor pins. `BalanceDrive` owns the motor drivers and encoders, while
+`BalanceController` contains the balance and yaw calculations. Its configuration
+in `Application/Inc/balance_controller.hpp` holds the control gains and the 1 ms
+sample period. Keep that period consistent with the balance task when tuning.
+
+The IMU task in `Application/Src/pos.cpp` passes sensor samples to
+`AttitudeEstimator`, which owns calibration and attitude-filter state. It uses
+200 samples for gyro calibration followed by a 1 ms fixed-step filter. Keep the
+robot stationary during calibration. No dynamic allocation is used.
+
+The hardware-independent regression test can be run with a host GNU C++ compiler:
+
+```powershell
+g++ -std=gnu++17 -Wall -Wextra -Werror -IApplication\Inc -IModules tests\balance_control_test.cpp Application\Src\attitude.cpp Application\Src\balance_controller.cpp Modules\pid\pid.cpp -o balance_control_test.exe
+.\balance_control_test.exe
+```
+
 ## Memory Allocation
 
 Dynamic memory allocation is not allowed.
@@ -28,6 +48,20 @@ Use static storage, fixed-size buffers, and statically allocated RTOS objects in
 The `os/` directory contains the RTOS, diagnostic utilities, and their configuration.
 
 **See [`os/README.md`](os/README.md) for details.**
+
+## JC24B receive
+
+The JC24B receiver uses USART3 at 9600 baud, 8 data bits, no parity and one stop
+bit. Connect the module's TX to PB11 (USART3_RX) and share ground. The expected
+frame is four bytes: `0x40`, position 1, position 2, `0x44`. Frames may span
+multiple UART idle events. The application retains the first valid command while
+`cmdReceived` is set, but continues receiving and discards later commands.
+
+Reception uses normal-mode DMA with UART idle and DMA transfer-complete events;
+short frames normally trigger the USART3 interrupt rather than the DMA
+transfer-complete interrupt. `cv_uart_error_count` and `cv_uart_last_error` in
+`mainTask.cpp` can be inspected with a debugger for UART/DMA errors. A failed
+callback registration or DMA restart enters `Error_Handler`.
 
 ## Build
 

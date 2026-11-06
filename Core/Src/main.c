@@ -106,22 +106,6 @@ int main(void)
   MX_TIM1_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-    uint8_t tx[2] = {0x75U | 0x80U, 0x00U}; /* WHO_AM_I, SPI read bit. */
-    uint8_t rx[2] = {0, 0};
-
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_SET);
-    HAL_Delay(100);
-    /* Allow register access after power-up. */
-
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_RESET);
-    HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(&hspi2, tx, rx, 2, 100);
-    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12, GPIO_PIN_SET);
-
-    uint8_t mpu6500_who_am_i = rx[1];
-    if (status != HAL_OK || mpu6500_who_am_i != 0x70U)
-    {
-        __BKPT(0);
-    }
     extern void StartRtos(void);
     StartRtos();
 
