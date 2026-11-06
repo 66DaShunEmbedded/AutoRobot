@@ -10,7 +10,7 @@ namespace Hardware
 // 编码器每圈输出 500 个周期， 采用正交 x4 计数，减速比34，输出轴每圈计数 = 500 × 4 × 34
 constexpr float kCountsPerRev         = 500.0f * 4.0f * 34.0f;
 constexpr uint32_t kFeedbackTimeoutMs = 200U;
-constexpr uint32_t kControlPeriodMs   = 15U;                         // 370MotorTask延时 ms
+constexpr uint32_t kControlPeriodMs   = 1U;                          // 370MotorTask延时 ms
 constexpr float kControlPeriodS       = kControlPeriodMs / 1000.0f;  // s
 class Mg370
 {
@@ -19,19 +19,20 @@ class Mg370
     {
         float target_rpm     = 0.0f;
         float rpm            = 0.0f;
-        float duty           = 0.0f;   // 记录最近一次发给驱动芯片的占空比
-        int32_t total_counts = 0;      // 编码器累计计数，方便调试的时候手转一圈看对不对
-        bool enabled         = false;  // 闭环有没有在运行
+        float duty           = 0.0f;
+        int32_t total_counts = 0;
+        bool enabled         = false;
         bool isConnected     = true;
     } state;
 
-    Control::Pid pid{0.008f, 0.1f, 0.0f, 1.0f, 15.0f, kControlPeriodS};  // 用于传给两个电机 构造pid
+    Control::Pid pid{0.005f, 0.1f, 0.0f, 1.0f, 15.0f, kControlPeriodS};  // 用于传给两个电机 构造pid
 
     Mg370(Drv8874 &driver, TimEncoder &encoder);
 
-    void SetTargetRpm(float rpm);  // 设置目标转速，开启闭环控制
-    void Stop();                   // 停止：输出 0，清空 PID
-    void Update();                 // 读数据 控制电机
+    void SetTargetRpm(float rpm);
+    void Stop();
+    void Update();
+    void setDuty(float duty);
 
    private:
     Drv8874 &driver_;

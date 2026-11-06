@@ -20,7 +20,7 @@ class Mpu6500
     // 加速度计量程枚举 (对应 0x1C 寄存器配置值)
     enum class Accel : uint8_t
     {
-        G_2,
+        G_2 = 1,
         G_4,
         G_8,
         G_16
@@ -58,8 +58,8 @@ class Mpu6500
     float accelScale;
     float gyroScale;
 
-    uint8_t dma_tx_data[15]{0};
-    uint8_t dma_rx_data[15]{0};
+    uint8_t dma_tx_data[20]{0};
+    uint8_t dma_rx_data[20]{0};
 
     void WriteRegister(uint8_t reg, uint8_t value);
     uint8_t ReadRegister(uint8_t reg);

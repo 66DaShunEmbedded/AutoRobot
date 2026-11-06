@@ -1,6 +1,6 @@
 #include "mg370.hpp"
 
-#include <cmath>
+#include <math.h>
 
 #include "drv8874/drv8874.hpp"
 #include "timencoder/timencoder.hpp"
@@ -34,16 +34,6 @@ void Mg370::Update()
         return;
     }
 
-    if (state.target_rpm < 0)
-    {
-        driver_.config.invert  = true;
-        encoder_.config.invert = true;
-    }
-    else
-    {
-        driver_.config.invert  = false;
-        encoder_.config.invert = false;
-    }
     pid.setTarget(fabsf(state.target_rpm));
 
     const int16_t delta = encoder_.ReadDelta();
@@ -66,7 +56,17 @@ void Mg370::Update()
     }
 
     state.duty = pid.update(fabsf(state.rpm));
+    if (state.target_rpm < 0)
+    {
+        state.duty = -state.duty;
+    }
     driver_.SetDuty(state.duty);
+}
+
+void Mg370::setDuty(float duty)
+{
+    state.duty = duty;
+    driver_.SetDuty(duty);
 }
 
 }  // namespace Hardware

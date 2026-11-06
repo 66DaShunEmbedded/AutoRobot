@@ -1,7 +1,5 @@
 #include "cv_ar.hpp"
 
-#include "FreeRTOS.h"
-
 namespace Control
 {
 
@@ -19,25 +17,44 @@ HAL_StatusTypeDef CVReceiver::start()
     return status;
 }
 
-void CVReceiver::onReceive(uint16_t size)
+bool CVReceiver::onReceive(uint16_t size)
 {
     if (size > sizeof(rx_buffer_))
-        return;
-
-    for (uint16_t i = 0; i < size - 3; ++i)
-        if (rx_buffer_[i] == 0x40 && rx_buffer_[i + 3] == 0x44)
-        {
-            data_.position1 = rx_buffer_[i + 1];
-            data_.position2 = rx_buffer_[i + 2];
-            break;
-        }
-
-    if (start() == HAL_OK)
     {
-        const uint8_t message[] = "ACK\r\n";
-        HAL_UART_Transmit_DMA(uart_, message, sizeof(message) - 1);
+        Error_Handler();
+        return false;
     }
+
+    bool received = false;
+    for (uint16_t i = 0; i < size; ++i)
+    {
+        frame_[frame_size_++] = rx_buffer_[i];
+        if (frame_size_ == sizeof(frame_))
+        {
+            if (frame_[0] == 0x40 && frame_[3] == 0x44)
+            {
+                if (!received)
+                {
+                    data_.position1 = frame_[1];
+                    data_.position2 = frame_[2];
+                    received        = true;
+                }
+                frame_size_ = 0;
+            }
+            else
+            {
+                frame_[0]   = frame_[1];
+                frame_[1]   = frame_[2];
+                frame_[2]   = frame_[3];
+                frame_size_ = 3;
+            }
+        }
+    }
+    return received;
 }
+
+void CVReceiver::onError() { frame_size_ = 0; }
+
 CVData CVReceiver::getData() const { return data_; }
 
 }  // namespace Control

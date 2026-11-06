@@ -1,4 +1,5 @@
 #pragma once
+#include "usart.h"
 
 namespace MainTask
 {
@@ -34,7 +35,9 @@ typedef struct Controller
 void statusProcessTask(void *parameters);
 void balanceTask(void *parameters);
 void commandProcessTask(void *parameters);
+void initTask(void *parameters);
 void testMotorTask(void *parameters);
 void testIMUTask(void *parameters);
 void testServoTask(void *parameters);
+void RxCompleteCallback(UART_HandleTypeDef *huart, uint16_t size);
 }  // namespace MainTask

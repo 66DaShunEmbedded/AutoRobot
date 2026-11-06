@@ -29,6 +29,20 @@ The `os/` directory contains the RTOS, diagnostic utilities, and their configura
 
 **See [`os/README.md`](os/README.md) for details.**
 
+## JC24B receive
+
+The JC24B receiver uses USART3 at 9600 baud, 8 data bits, no parity and one stop
+bit. Connect the module's TX to PB11 (USART3_RX) and share ground. The expected
+frame is four bytes: `0x40`, position 1, position 2, `0x44`. Frames may span
+multiple UART idle events. The application retains the first valid command while
+`cmdReceived` is set, but continues receiving and discards later commands.
+
+Reception uses normal-mode DMA with UART idle and DMA transfer-complete events;
+short frames normally trigger the USART3 interrupt rather than the DMA
+transfer-complete interrupt. `cv_uart_error_count` and `cv_uart_last_error` in
+`mainTask.cpp` can be inspected with a debugger for UART/DMA errors. A failed
+callback registration or DMA restart enters `Error_Handler`.
+
 ## Build
 
 The project builds with GNU Make 3.81 or newer and the Arm GNU Toolchain.

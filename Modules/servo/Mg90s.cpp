@@ -13,8 +13,6 @@ void Mg90s::Init()
 
 void Mg90s::SetAngle(float angle_deg)
 {
-    angle_deg = state.angle_deg + angle_deg;
-
     if (angle_deg > config.max_angle_deg)
         angle_deg = config.max_angle_deg;
     else if (angle_deg < config.min_angle_deg)
@@ -23,9 +21,10 @@ void Mg90s::SetAngle(float angle_deg)
     float pulse     = 0.0f;
     pulse = config.min_pulse_us + ((angle_deg - config.min_angle_deg) / (config.max_angle_deg - config.min_angle_deg)) *
                                       (config.max_pulse_us - config.min_pulse_us);
-    state.angle_deg = angle_deg;
     SetPulseUs(pulse);
 }
+
+void Mg90s::deltaAngle(float delta_deg) { SetAngle(state.angle_deg + delta_deg); }
 
 void Mg90s::SetPulseUs(float pulse_us)
 {
