@@ -10,7 +10,13 @@ namespace Hardware
 
 Mg370::Mg370(Drv8874 &driver, TimEncoder &encoder) : driver_(driver), encoder_(encoder) {}
 
-void Mg370::SetTargetRpm(float rpm)
+void Mg370::init()
+{
+    driver_.Init();
+    encoder_.Init();
+}
+
+void Mg370::setTargetRpm(float rpm)
 {
     state.target_rpm    = rpm;
     state.enabled       = true;
@@ -18,7 +24,7 @@ void Mg370::SetTargetRpm(float rpm)
     last_feedback_tick_ = HAL_GetTick();
 }
 
-void Mg370::Stop()
+void Mg370::stop()
 {
     pid.Reset();
     state.enabled    = false;
@@ -27,7 +33,7 @@ void Mg370::Stop()
     driver_.SetDuty(0.0f);
 }
 
-void Mg370::Update()
+void Mg370::update()
 {
     if (pid.config.dt <= 0.0f)
     {
@@ -50,7 +56,7 @@ void Mg370::Update()
     }
     if (state.target_rpm != 0.0f && HAL_GetTick() - last_feedback_tick_ >= kFeedbackTimeoutMs)
     {
-        Stop();
+        stop();
         state.isConnected = false;
         return;
     }

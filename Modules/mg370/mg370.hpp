@@ -29,9 +29,10 @@ class Mg370
 
     Mg370(Drv8874 &driver, TimEncoder &encoder);
 
-    void SetTargetRpm(float rpm);
-    void Stop();
-    void Update();
+    void init();
+    void setTargetRpm(float rpm);
+    void stop();
+    void update();
     void setDuty(float duty);
 
    private:

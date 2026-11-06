@@ -4,6 +4,7 @@
 
 #include "FreeRTOS.h"
 #include "action.hpp"
+#include "balance.hpp"
 #include "cv_ar/cv_ar.hpp"
 #include "drv8874/drv8874.hpp"
 #include "mg370/mg370.hpp"
@@ -62,10 +63,10 @@ Hardware::TimEncoder motor2_encoder(Hardware::TimEncoder::Config{
 
 Hardware::Mg370 motor2(motor2_driver, motor2_encoder);
 
+Control::BalanceDrive balance_controller(motor1, motor2, {});
 // Control::Pid pos_pid(1, 0.0, 0.0, 10.0f, 1.0f, 0.001);
-Control::Pid speed_pid(0.01, 0.005, 0.0, 0.15f, 0.05f, 0.001);
+Control::Pid speed_pid(0.012, 0.005, 0.0, 0.15f, 0.05f, 0.001);
 Control::Pid yaw_pid(0.5, 0.0, 0.0, 1.0f, 1.0f, 0.001);
-uint8_t buf[16]{0};
 
 float kp_pitch            = 6.2f;
 float kd_gyro             = 0.127f;
@@ -117,73 +118,86 @@ void initTask(void *parameters)
 void balanceTask(void *parameters)
 {
     static_cast<void>(parameters);
-    TickType_t pxPreviousWakeTime = xTaskGetTickCount();
-    motor1_driver.Init();
-    motor1_encoder.Init();
-
-    motor2_driver.Init();
-    motor2_encoder.Init();
+    balance_controller.init();
     while (1)
     {
         if (controller.state == MainTask::MainTaskState::RESUMED)
-        {
-            // pos_pid.setTarget(0.0f);
-            yaw_pid.setTarget(0.0f);
-
-            Position pos = getPosition();
-
-            motor1.Update();
-            motor2.Update();
-
-            gyro         = gyro_alpha * gyro + (1.0f - gyro_alpha) * pos.gyro_x;
-            float ground = (motor1.state.rpm - motor2.state.rpm) * M_PI / 60.0f + pos.gyro_x;
-            currentSpeed = speed_alpha * currentSpeed + (1.0f - speed_alpha) * ground;
-
-            speed_pid.setTarget(0.0);
-            // target_angle = 0.0f;
-
-            // if (fabs(pos.gyro_x) < 0.3f && fabs(pos.pitch) < 0.2f)
-            target_angle = -speed_pid.update(currentSpeed);
-
-            float gyro_output = -kd_gyro * gyro + kp_pitch * (target_angle - pos.pitch);
-
-            if (gyro_output > 1.0f)
-                gyro_output = 1.0f;
-            if (gyro_output < -1.0f)
-                gyro_output = -1.0f;
-
-            // pitch_pid.setTarget(-target_angle);
-            // float pitch_output = pitch_pid.update(pos.pitch);
-
-            // float pitch_output = pitch_pid.update(pos.pitch);
-            // gyro_pid.setTarget(pitch_output);
-            // float gyro_output = gyro_pid.update(pitch_rate);
-
-            float yaw_output = yaw_pid.update(pos.yaw);
-
-            motor1.setDuty(-gyro_output + yaw_output);
-            motor2.setDuty(gyro_output + yaw_output);
-            if (0)
-            {
-                controller.state =
-                    controller.cmdReceived ? MainTask::MainTaskState::RUNNING : MainTask::MainTaskState::WAITING;
-                controller.command = MainTask::CommandState::IDLE;
-            }
-        }
+            balance_controller.update(getPosition());
         else if (controller.state == MainTask::MainTaskState::PAUSED)
-        {
-            motor1.Stop();
-            motor2.Stop();
-            // pos_pid.Reset();
-            speed_pid.Reset();
-            yaw_pid.Reset();
-
-            currentPos   = 0.0f;
-            currentSpeed = 0.0f;
-        }
-        vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(1));
+            balance_controller.stop();
+        vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
+// void balanceTask(void *parameters)
+// {
+//     static_cast<void>(parameters);
+//     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
+//     motor1_driver.Init();
+//     motor1_encoder.Init();
+
+//     motor2_driver.Init();
+//     motor2_encoder.Init();
+//     while (1)
+//     {
+//         if (controller.state == MainTask::MainTaskState::RESUMED)
+//         {
+//             // pos_pid.setTarget(0.0f);
+//             yaw_pid.setTarget(0.0f);
+
+//             Position pos = getPosition();
+
+//             motor1.Update();
+//             motor2.Update();
+
+//             gyro         = gyro_alpha * gyro + (1.0f - gyro_alpha) * pos.gyro_x;
+//             float ground = (motor1.state.rpm - motor2.state.rpm) * M_PI / 60.0f + pos.gyro_x;
+//             currentSpeed = speed_alpha * currentSpeed + (1.0f - speed_alpha) * ground;
+
+//             speed_pid.setTarget(0.0);
+//             // target_angle = 0.0f;
+
+//             // if (fabs(pos.gyro_x) < 0.3f && fabs(pos.pitch) < 0.2f)
+//             target_angle = -speed_pid.update(currentSpeed);
+
+//             float gyro_output = -kd_gyro * gyro + kp_pitch * (target_angle - pos.pitch);
+
+//             if (gyro_output > 1.0f)
+//                 gyro_output = 1.0f;
+//             if (gyro_output < -1.0f)
+//                 gyro_output = -1.0f;
+
+//             // pitch_pid.setTarget(-target_angle);
+//             // float pitch_output = pitch_pid.update(pos.pitch);
+
+//             // float pitch_output = pitch_pid.update(pos.pitch);
+//             // gyro_pid.setTarget(pitch_output);
+//             // float gyro_output = gyro_pid.update(pitch_rate);
+
+//             float yaw_output = yaw_pid.update(pos.yaw);
+
+//             motor1.setDuty(-gyro_output + yaw_output);
+//             motor2.setDuty(gyro_output + yaw_output);
+//             if (0)
+//             {
+//                 controller.state =
+//                     controller.cmdReceived ? MainTask::MainTaskState::RUNNING : MainTask::MainTaskState::WAITING;
+//                 controller.command = MainTask::CommandState::IDLE;
+//             }
+//         }
+//         else if (controller.state == MainTask::MainTaskState::PAUSED)
+//         {
+//             motor1.Stop();
+//             motor2.Stop();
+//             // pos_pid.Reset();
+//             speed_pid.Reset();
+//             yaw_pid.Reset();
+
+//             currentPos   = 0.0f;
+//             currentSpeed = 0.0f;
+//         }
+//         vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(1));
+//     }
+// }
 
 void commandProcessTask(void *parameters)
 {
