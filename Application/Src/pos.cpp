@@ -4,11 +4,11 @@
 #include "mpu6500/mpu6500.hpp"
 #include "task.h"
 
+Control::AttitudeEstimator estimator;
 namespace
 {
 Hardware::Mpu6500 mpu(Hardware::Mpu6500::Config{
     &hspi2, GPIOA, GPIO_PIN_10, Hardware::Mpu6500::Gyro::DPS_2000, Hardware::Mpu6500::Accel::G_8});
-Control::AttitudeEstimator estimator;
 TaskHandle_t pos_calculate_task_handle = nullptr;
 }  // namespace
 
@@ -23,7 +23,7 @@ void posCalculateTask(void *parameters)
         if (notification > 0)
         {
             mpu.ParseDMAData();
-            const auto &feedback = mpu.feedback;
+            const Hardware::Mpu6500::Feedback &feedback = mpu.feedback;
             estimator.update(feedback.accel_y, feedback.accel_z, feedback.gyro_x, feedback.gyro_y, feedback.gyro_z);
         }
     }

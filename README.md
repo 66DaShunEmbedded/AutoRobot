@@ -63,6 +63,23 @@ transfer-complete interrupt. `cv_uart_error_count` and `cv_uart_last_error` in
 `mainTask.cpp` can be inspected with a debugger for UART/DMA errors. A failed
 callback registration or DMA restart enters `Error_Handler`.
 
+## TLA2528 receive
+
+The TLA2528 driver registers the I2C master receive completion callback before
+starting DMA. It supports one long-lived driver instance with exclusive use of
+that I2C callback. The follow task reads a synchronized channel snapshot and
+starts another receive when the bus is ready, at intervals of at least 10 ms.
+Callback registration, device detection, and transfer errors enter
+`Error_Handler`. Device scan configuration and channel ordering must match
+the connected hardware.
+
+The callback and address-handling regression test uses a mock I2C HAL:
+
+```powershell
+g++ -std=gnu++17 -Wall -Wextra -Werror -Itests\mocks -IModules tests\tla2528_test.cpp Modules\sensor\tla2528.cpp -o tla2528_test.exe
+.\tla2528_test.exe
+```
+
 ## Build
 
 The project builds with GNU Make 3.81 or newer and the Arm GNU Toolchain.

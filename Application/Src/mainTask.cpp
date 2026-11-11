@@ -9,10 +9,13 @@
 #include "drv8874/drv8874.hpp"
 #include "mg370/mg370.hpp"
 #include "pos.hpp"
+#include "sensor/tla2528.hpp"
 #include "servo/mg90s.hpp"
 #include "task.h"
 #include "tim.h"
 #include "timencoder/timencoder.hpp"
+
+Hardware::TLA2528 tla2528(&hi2c1);
 
 namespace MainTask
 {
@@ -64,20 +67,6 @@ Hardware::TimEncoder motor2_encoder(Hardware::TimEncoder::Config{
 Hardware::Mg370 motor2(motor2_driver, motor2_encoder);
 
 Control::BalanceDrive balance_controller(motor1, motor2, {});
-// Control::Pid pos_pid(1, 0.0, 0.0, 10.0f, 1.0f, 0.001);
-Control::Pid speed_pid(0.012, 0.005, 0.0, 0.15f, 0.05f, 0.001);
-Control::Pid yaw_pid(0.5, 0.0, 0.0, 1.0f, 1.0f, 0.001);
-
-float kp_pitch            = 6.2f;
-float kd_gyro             = 0.127f;
-static float target_angle = 0.0f;
-static float currentSpeed = 0.0f;
-static float gyro         = 0.0f;
-static float dt           = 0.001f;
-float gyro_alpha          = 0.4f;
-float speed_alpha         = 0.98f;
-float currentPos          = 0.0f;
-static float kMaxPos      = 1.0f;
 
 void statusProcessTask(void *parameters)
 {
@@ -103,105 +92,62 @@ void statusProcessTask(void *parameters)
     }
 }
 
-void initTask(void *parameters)
-{
-    static_cast<void>(parameters);
-    if (HAL_UART_RegisterRxEventCallback(&huart3, RxCompleteCallback) != HAL_OK || cv_receiver.start() != HAL_OK)
-        Error_Handler();
-    while (1)
-    {
-        // HAL_UART_Receive(&huart3, buf, sizeof(buf), HAL_MAX_DELAY);
-        vTaskDelay(pdMS_TO_TICKS(100));
-    }
-}
-
 void balanceTask(void *parameters)
 {
     static_cast<void>(parameters);
     balance_controller.init();
     while (1)
     {
-        if (controller.state == MainTask::MainTaskState::RESUMED)
+        static uint16_t cnt = 0;
+        if (controller.state == MainTask::MainTaskState::RESUMED ||
+            controller.state == MainTask::MainTaskState::RUNNING)
+        {
             balance_controller.update(getPosition());
+            cnt++;
+            if (cnt >= 4000)
+            {
+                controller.state = MainTask::MainTaskState::RUNNING;
+            }
+        }
         else if (controller.state == MainTask::MainTaskState::PAUSED)
             balance_controller.stop();
         vTaskDelay(pdMS_TO_TICKS(1));
     }
 }
-// void balanceTask(void *parameters)
-// {
-//     static_cast<void>(parameters);
-//     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
-//     motor1_driver.Init();
-//     motor1_encoder.Init();
 
-//     motor2_driver.Init();
-//     motor2_encoder.Init();
-//     while (1)
-//     {
-//         if (controller.state == MainTask::MainTaskState::RESUMED)
-//         {
-//             // pos_pid.setTarget(0.0f);
-//             yaw_pid.setTarget(0.0f);
+void followTask(void *parameters)
+{
+    static_cast<void>(parameters);
+    if (tla2528.init() != HAL_OK || tla2528.startDMA() != HAL_OK)
+        Error_Handler();
+    GPIO_PinState lastBtnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
 
-//             Position pos = getPosition();
+    while (1)
+    {
+        GPIO_PinState btnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
+        if (btnState == GPIO_PIN_SET && lastBtnState == GPIO_PIN_RESET)
+            controller.command = MainTask::CommandState::POS1_WALKING;
+        lastBtnState = btnState;
 
-//             motor1.Update();
-//             motor2.Update();
+        tla2528.startDMA();
+        if (tla2528.channel_data_[1] > 250 && tla2528.channel_data_[6] < 180)
+        {
+            controller.command = MainTask::CommandState::POS1_RELEASED;
+        }
+        // const bool detected =
+        //     tla2528.channel_data_[0] > 200 && tla2528.channel_data_[2] > 200 && tla2528.channel_data_[3] > 200;
 
-//             gyro         = gyro_alpha * gyro + (1.0f - gyro_alpha) * pos.gyro_x;
-//             float ground = (motor1.state.rpm - motor2.state.rpm) * M_PI / 60.0f + pos.gyro_x;
-//             currentSpeed = speed_alpha * currentSpeed + (1.0f - speed_alpha) * ground;
-
-//             speed_pid.setTarget(0.0);
-//             // target_angle = 0.0f;
-
-//             // if (fabs(pos.gyro_x) < 0.3f && fabs(pos.pitch) < 0.2f)
-//             target_angle = -speed_pid.update(currentSpeed);
-
-//             float gyro_output = -kd_gyro * gyro + kp_pitch * (target_angle - pos.pitch);
-
-//             if (gyro_output > 1.0f)
-//                 gyro_output = 1.0f;
-//             if (gyro_output < -1.0f)
-//                 gyro_output = -1.0f;
-
-//             // pitch_pid.setTarget(-target_angle);
-//             // float pitch_output = pitch_pid.update(pos.pitch);
-
-//             // float pitch_output = pitch_pid.update(pos.pitch);
-//             // gyro_pid.setTarget(pitch_output);
-//             // float gyro_output = gyro_pid.update(pitch_rate);
-
-//             float yaw_output = yaw_pid.update(pos.yaw);
-
-//             motor1.setDuty(-gyro_output + yaw_output);
-//             motor2.setDuty(gyro_output + yaw_output);
-//             if (0)
-//             {
-//                 controller.state =
-//                     controller.cmdReceived ? MainTask::MainTaskState::RUNNING : MainTask::MainTaskState::WAITING;
-//                 controller.command = MainTask::CommandState::IDLE;
-//             }
-//         }
-//         else if (controller.state == MainTask::MainTaskState::PAUSED)
-//         {
-//             motor1.Stop();
-//             motor2.Stop();
-//             // pos_pid.Reset();
-//             speed_pid.Reset();
-//             yaw_pid.Reset();
-
-//             currentPos   = 0.0f;
-//             currentSpeed = 0.0f;
-//         }
-//         vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(1));
-//     }
-// }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
 
 void commandProcessTask(void *parameters)
 {
     static_cast<void>(parameters);
+    if (HAL_UART_RegisterRxEventCallback(&huart3, RxCompleteCallback) != HAL_OK || cv_receiver.start() != HAL_OK)
+        Error_Handler();
+    Control::init();
+    Control::resetRelease();
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
     while (1)
     {
@@ -212,13 +158,21 @@ void commandProcessTask(void *parameters)
                 case MainTask::CommandState::IDLE:
                     controller.command = MainTask::CommandState::POS1_WALKING;
                 case MainTask::CommandState::POS1_WALKING:
-                    // Handle POS1_WALKING command
-
+                    balance_controller.setSpeed(4.5f);
+                    Control::resetRelease();
                     break;
                 case MainTask::CommandState::POS1_RELEASED:
-                    Control::releaseBallDown();
-                    vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5000));
-                    controller.command = MainTask::CommandState::POS2_WALKING;
+                    balance_controller.setSpeed(0.0f);
+                    static uint16_t cnt = 0;
+                    cnt++;
+                    if (cnt >= 400)
+                    {
+                        Control::releaseBallDown();
+                    }
+                    // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
+                    // Control::releaseBallDown();
+                    // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
+                    // controller.command = MainTask::CommandState::POS2_WALKING;
                     break;
                 case MainTask::CommandState::POS2_WALKING:
                     // Handle POS2_WALKING command
@@ -240,19 +194,17 @@ void commandProcessTask(void *parameters)
 
 void testServoTask(void *parameters)
 {
-    static_cast<void>(parameters);
     servo1.Init();
+    static_cast<void>(parameters);
     TickType_t last_wake = xTaskGetTickCount();
     servo1.SetAngle(0);
     while (true)
     {
         servo1.deltaAngle(180);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
-        servo1.deltaAngle(-90);
+        servo1.SetAngle(40);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
-        servo1.SetAngle(180);
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
-        servo1.deltaAngle(-180);
+        servo1.SetAngle(130);
         vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(500));
     }
 }

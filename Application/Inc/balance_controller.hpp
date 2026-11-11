@@ -10,14 +10,14 @@ class BalanceController
    public:
     struct Config
     {
-        float pitch_kp    = 6.5f;
-        float gyro_kd     = 0.127f;
+        float pitch_kp    = 8.8f;
+        float pitch_kd    = 0.16f;
         float gyro_alpha  = 0.4f;
         float speed_alpha = 0.99f;
         float speed_kp    = 0.014f;
-        float speed_ki    = 0.0f;
+        float speed_ki    = 0.025f;
         float speed_kd    = 0.0f;
-        float yaw_kp      = 0.7f;
+        float yaw_kp      = 1.0f;
         float yaw_ki      = 0.0f;
         float yaw_kd      = 0.0f;
         float dt          = 0.001f;
@@ -32,12 +32,13 @@ class BalanceController
     explicit BalanceController(const Config &config);
     Output update(const Position &position, float motor1_rpm, float motor2_rpm);
     void reset();
+    void setSpeed(float speed);
 
    private:
     float target_speed = 0.0f;
     Config config_;
-    Pid speed_pid_;
-    Pid yaw_pid_;
+    Pid speed_pid_{config_.speed_kp, config_.speed_ki, config_.speed_kd, 0.4f, 0.2f, config_.dt};
+    Pid yaw_pid_{config_.yaw_kp, config_.yaw_ki, config_.yaw_kd, 0.25f, 0.2f, config_.dt};
     float gyro_  = 0.0f;
     float speed_ = 0.0f;
 };

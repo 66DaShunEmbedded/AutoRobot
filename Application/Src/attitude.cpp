@@ -26,7 +26,11 @@ void AttitudeEstimator::update(float accel_y, float accel_z, float gyro_x, float
     if (fabsf(position_.gyro_x) < 0.002f)
         position_.gyro_x = 0.0f;
     position_.gyro_y = gy;
+    if (fabsf(position_.gyro_y) < 0.002f)
+        position_.gyro_y = 0.0f;
     position_.gyro_z = gz;
+    if (fabsf(position_.gyro_z) < 0.002f)
+        position_.gyro_z = 0.0f;
 
     const float accel_pitch = atan2f(accel_y, accel_z);
     if (!angle_initialized_)
@@ -39,9 +43,5 @@ void AttitudeEstimator::update(float accel_y, float accel_z, float gyro_x, float
 
     position_.pitch = kAlpha * (position_.pitch + gx * kDt) + (1.0f - kAlpha) * accel_pitch;
     position_.yaw += gz * kDt;
-    if (position_.yaw > 3.14159265f)
-        position_.yaw -= 6.2831853f;
-    if (position_.yaw < -3.14159265f)
-        position_.yaw += 6.2831853f;
 }
 }  // namespace Control
