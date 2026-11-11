@@ -23,6 +23,9 @@ StaticTask_t balance_task_tcb;
 StackType_t command_process_task_stack[256];
 StaticTask_t command_process_task_tcb;
 
+StackType_t follow_task_stack[256];
+StaticTask_t follow_task_tcb;
+
 StackType_t pos_calculate_task_stack[256];
 StaticTask_t pos_calculate_task_tcb;
 
@@ -51,9 +54,7 @@ void StartApplication()
                       1,
                       command_process_task_stack,
                       &command_process_task_tcb);
+    xTaskCreateStatic(MainTask::followTask, "followTask", 256, NULL, 1, follow_task_stack, &follow_task_tcb);
     xTaskCreateStatic(
-        posCalculateTask, "PosCalculateTask", 256, nullptr, 1, pos_calculate_task_stack, &pos_calculate_task_tcb);
-    xTaskCreateStatic(MainTask::initTask, "InitTask", 256, nullptr, 1, init_task_stack, &init_task_tcb);
-    // xTaskCreateStatic(MainTask::testServoTask, "testServoTask", 256, NULL, 1, servo_task_stack, &servo_task_tcb);
-    // xTaskCreateStatic(MainTask::balanceTask, "balanceTask", 256, NULL, 1, balance_task_stack, &balance_task_tcb);
+        posCalculateTask, "PosCalculateTask", 256, NULL, 1, pos_calculate_task_stack, &pos_calculate_task_tcb);
 }

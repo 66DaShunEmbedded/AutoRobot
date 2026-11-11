@@ -3,6 +3,8 @@
 namespace Control
 {
 
+float clamp(float value, float limit);
+
 class Pid
 {
    public:
@@ -35,11 +37,8 @@ class Pid
         : config{kp, ki, kd, output_limit, integral_limit, dt}
     {
     }  // constructor
-    float update(float measurement);                          // calculate
-    void Reset();                                             // 清积分，算微分用的东西
-    void setTarget(float target) { state.target = target; };  // 设置目标值
-
-   private:
-    float Clamp(float value, float limit);
+    float update(float measurement);
+    void reset();
+    void setTarget(float target) { state.target = target; };
 };
 }  // namespace Control

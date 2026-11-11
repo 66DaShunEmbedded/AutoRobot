@@ -30,4 +30,7 @@ void BalanceDrive::stop()
     motor2_.stop();
     controller_.reset();
 }
+
+void BalanceDrive::setSpeed(float speed) { controller_.setSpeed(speed); }
+
 }  // namespace Control

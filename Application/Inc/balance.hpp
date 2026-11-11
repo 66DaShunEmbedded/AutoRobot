@@ -16,10 +16,11 @@ class BalanceDrive
     void init();
     void update(const Position &position);
     void stop();
+    void setSpeed(float speed);
+    BalanceController controller_;
 
    private:
     Hardware::Mg370 motor1_;
     Hardware::Mg370 motor2_;
-    BalanceController controller_;
 };
 }  // namespace Control
