@@ -26,7 +26,7 @@ void Mg370::setTargetRpm(float rpm)
 
 void Mg370::stop()
 {
-    pid.Reset();
+    pid.reset();
     state.enabled    = false;
     state.target_rpm = 0.0f;
     state.duty       = 0.0f;

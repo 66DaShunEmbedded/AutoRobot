@@ -100,13 +100,14 @@ void balanceTask(void *parameters)
     {
         static uint16_t cnt = 0;
         if (controller.state == MainTask::MainTaskState::RESUMED ||
-            controller.state == MainTask::MainTaskState::RUNNING)
+            controller.state == MainTask::MainTaskState::RUNNING ||
+            controller.state == MainTask::MainTaskState::WAITING)
         {
             balance_controller.update(getPosition());
             cnt++;
             if (cnt >= 4000)
             {
-                controller.state = MainTask::MainTaskState::RUNNING;
+                controller.state = MainTask::MainTaskState::WAITING;
             }
         }
         else if (controller.state == MainTask::MainTaskState::PAUSED)
@@ -120,7 +121,9 @@ void followTask(void *parameters)
     static_cast<void>(parameters);
     if (tla2528.init() != HAL_OK || tla2528.startDMA() != HAL_OK)
         Error_Handler();
-    GPIO_PinState lastBtnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
+    GPIO_PinState lastBtnState  = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
+    uint8_t current_pos         = 0;
+    GrayScaleState current_gray = GrayScaleState::WHITE;
 
     while (1)
     {
@@ -132,10 +135,16 @@ void followTask(void *parameters)
         tla2528.startDMA();
         if (tla2528.channel_data_[1] > 250 && tla2528.channel_data_[6] < 180)
         {
-            controller.command = MainTask::CommandState::POS1_RELEASED;
+            if (current_gray == GrayScaleState::WHITE)
+            {
+                current_gray = GrayScaleState::BLACK;
+                current_pos++;
+            }
         }
-        // const bool detected =
-        //     tla2528.channel_data_[0] > 200 && tla2528.channel_data_[2] > 200 && tla2528.channel_data_[3] > 200;
+        if (current_pos == controller.targetQueue[0])
+            controller.command = MainTask::CommandState::POS1_RELEASED;
+        else if (current_pos == controller.targetQueue[1])
+            controller.command = MainTask::CommandState::POS2_RELEASED;
 
         vTaskDelay(pdMS_TO_TICKS(10));
     }
@@ -151,36 +160,59 @@ void commandProcessTask(void *parameters)
     TickType_t pxPreviousWakeTime = xTaskGetTickCount();
     while (1)
     {
-        if (controller.state == MainTask::MainTaskState::RUNNING)
+        if (controller.state == MainTask::MainTaskState::WAITING)
+        {
+            if (controller.cmdReceived)
+            {
+                controller.state   = MainTask::MainTaskState::RUNNING;
+                controller.command = MainTask::CommandState::POS1_WALKING;
+            }
+        }
+        else if (controller.state == MainTask::MainTaskState::RUNNING)
         {
             switch (controller.command)
             {
                 case MainTask::CommandState::IDLE:
-                    controller.command = MainTask::CommandState::POS1_WALKING;
+                    break;
                 case MainTask::CommandState::POS1_WALKING:
                     balance_controller.setSpeed(4.5f);
                     Control::resetRelease();
                     break;
                 case MainTask::CommandState::POS1_RELEASED:
                     balance_controller.setSpeed(0.0f);
-                    static uint16_t cnt = 0;
-                    cnt++;
-                    if (cnt >= 400)
+                    static uint16_t cnt_wait_release1 = 0;
+                    cnt_wait_release1++;
+                    if (cnt_wait_release1 >= 400)
                     {
                         Control::releaseBallDown();
+                    }
+                    if (cnt_wait_release1 >= 1000)
+                    {
+                        cnt_wait_release1  = 0;
+                        controller.command = MainTask::CommandState::POS2_WALKING;
                     }
                     // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
                     // Control::releaseBallDown();
                     // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
-                    // controller.command = MainTask::CommandState::POS2_WALKING;
                     break;
                 case MainTask::CommandState::POS2_WALKING:
-                    // Handle POS2_WALKING command
+                    balance_controller.setSpeed(4.5f);
                     break;
                 case MainTask::CommandState::POS2_RELEASED:
-                    Control::releaseBallUp();
-                    vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5000));
-                    controller.command = MainTask::CommandState::IDLE;
+                    static uint16_t cnt_wait_release2 = 0;
+                    cnt_wait_release2++;
+                    if (cnt_wait_release2 >= 400)
+                    {
+                        Control::releaseBallUp();
+                    }
+                    if (cnt_wait_release2 >= 1000)
+                    {
+                        cnt_wait_release2  = 0;
+                        controller.command = MainTask::CommandState::IDLE;
+                    }
+                    // Control::releaseBallUp();
+                    // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(5000));
+                    // controller.command = MainTask::CommandState::IDLE;
                     break;
             }
         }

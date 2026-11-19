@@ -10,7 +10,8 @@ BalanceController::Output BalanceController::update(const Position &position, fl
 {
     yaw_pid_.setTarget(0.0f);
 
-    gyro_ = config_.gyro_alpha * gyro_ + (1.0f - config_.gyro_alpha) * position.gyro_x;
+    gyro_x = config_.gyro_alpha * gyro_x + (1.0f - config_.gyro_alpha) * position.gyro_x;
+    gyro_z = config_.gyro_alpha * gyro_z + (1.0f - config_.gyro_alpha) * position.gyro_z;
 
     float ground = (motor1_rpm - motor2_rpm) * M_PI / 60.0f + position.gyro_x;
     speed_       = config_.speed_alpha * speed_ + (1.0f - config_.speed_alpha) * ground;
@@ -25,13 +26,21 @@ BalanceController::Output BalanceController::update(const Position &position, fl
     else
         target_angle = 0.0f;
 
-    target_angle += 0.02f;
+    target_angle += config_.zero_pitch;
 
-    float gyro_output = -config_.pitch_kd * gyro_ + config_.pitch_kp * (target_angle - position.pitch);
-    gyro_output       = clamp(gyro_output, 1.0f);
+    float gyro_output = -config_.pitch_kd * gyro_x + config_.pitch_kp * (target_angle - position.pitch);
 
-    const float yaw_output = yaw_pid_.update(position.yaw);
-    return {clamp(-gyro_output + yaw_output, 1.0f), clamp(gyro_output + yaw_output, 1.0f)};
+    float kp = 0.0f;
+    float kd = 0.0f;
+    if (fabsf(position.yaw) < 0.3f)
+        kp = -1.0f;
+    else
+    {
+        kp = config_.yaw_kp;
+        kd = config_.yaw_kd;
+    }
+    const float yaw_output = kp * (0.0f - position.yaw) + kd * (0.0f - gyro_z);
+    return {clamp(-gyro_output - yaw_output, 1.0f), clamp(gyro_output - yaw_output, 1.0f)};
 }
 
 void BalanceController::reset()
@@ -39,7 +48,8 @@ void BalanceController::reset()
     speed_pid_.reset();
     yaw_pid_.reset();
     speed_       = 0.0f;
-    gyro_        = 0.0f;
+    gyro_x       = 0.0f;
+    gyro_z       = 0.0f;
     target_speed = 0.0f;
 }
 

@@ -24,7 +24,7 @@ class AttitudeEstimator
     uint32_t calibration_count_ = 0;
     float gyro_bias_x_          = 0.0f;
     float gyro_bias_y_          = 0.0f;
-    float gyro_bias_z_          = 0.0f;
+    float gyro_bias_z_          = 0.00651f;
     bool angle_initialized_     = false;
 };
 }  // namespace Control

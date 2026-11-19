@@ -13,7 +13,6 @@ void AttitudeEstimator::update(float accel_y, float accel_z, float gyro_x, float
     {
         gyro_bias_x_ += gyro_x * 0.005f;
         gyro_bias_y_ += gyro_y * 0.005f;
-        gyro_bias_z_ += gyro_z * 0.005f;
         ++calibration_count_;
         return;
     }
@@ -23,14 +22,8 @@ void AttitudeEstimator::update(float accel_y, float accel_z, float gyro_x, float
     float gz = gyro_z - gyro_bias_z_;
 
     position_.gyro_x = gx;
-    if (fabsf(position_.gyro_x) < 0.002f)
-        position_.gyro_x = 0.0f;
     position_.gyro_y = gy;
-    if (fabsf(position_.gyro_y) < 0.002f)
-        position_.gyro_y = 0.0f;
     position_.gyro_z = gz;
-    if (fabsf(position_.gyro_z) < 0.002f)
-        position_.gyro_z = 0.0f;
 
     const float accel_pitch = atan2f(accel_y, accel_z);
     if (!angle_initialized_)
