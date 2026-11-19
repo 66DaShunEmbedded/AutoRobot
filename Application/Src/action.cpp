@@ -25,12 +25,12 @@ void init()
     up.Init();
 }
 
-void releaseBallDown() { down.SetAngle(130.0); }
-void releaseBallUp() { up.SetAngle(40.0); }
+void releaseBallDown() { down.SetAngle(180.0); }
+void releaseBallUp() { up.SetAngle(0.0); }
 void resetRelease()
 {
-    down.SetAngle(40.0);
-    up.SetAngle(130.0);
+    down.SetAngle(100.0);
+    up.SetAngle(60.0);
 }
 
 }  // namespace Control

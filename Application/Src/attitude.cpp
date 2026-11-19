@@ -13,6 +13,7 @@ void AttitudeEstimator::update(float accel_y, float accel_z, float gyro_x, float
     {
         gyro_bias_x_ += gyro_x * 0.005f;
         gyro_bias_y_ += gyro_y * 0.005f;
+        gyro_bias_z_ += gyro_z * 0.005f;
         ++calibration_count_;
         return;
     }
