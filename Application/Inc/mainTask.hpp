@@ -23,6 +23,12 @@ typedef enum class State2
 
 } CommandState;
 
+typedef enum class State3
+{
+    BLACK,
+    WHITE
+} GrayScaleState;
+
 typedef struct Controller
 {
     MainTaskState state  = MainTaskState::INIT;
