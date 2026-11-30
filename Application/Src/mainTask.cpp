@@ -125,25 +125,26 @@ void followTask(void *parameters)
     static_cast<void>(parameters);
     if (tla2528.init() != HAL_OK || tla2528.startDMA() != HAL_OK)
         Error_Handler();
-    GPIO_PinState lastBtnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
 
     while (1)
     {
-        GPIO_PinState btnState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_5);
-        if (btnState == GPIO_PIN_SET && lastBtnState == GPIO_PIN_RESET)
-            controller.command = MainTask::CommandState::POS1_WALKING;
-        lastBtnState = btnState;
-
         tla2528.startDMA();
-        if (tla2528.channel_data_[1] > 250 && tla2528.channel_data_[6] < 180)
+        static uint32_t cnt_line = 0;
+        if (controller.command == MainTask::CommandState::POS1_WALKING ||
+            controller.command == MainTask::CommandState::POS2_WALKING)
+            cnt_line++;
+        if (tla2528.channel_data_[6] < 400)
         {
             if (controller.command == MainTask::CommandState::POS1_WALKING ||
                 controller.command == MainTask::CommandState::POS2_WALKING)
             {
                 if (current_gray == GrayScaleState::WHITE)
                 {
-                    current_gray = GrayScaleState::BLACK;
-                    current_pos++;
+                    if (cnt_line > 25)
+                    {
+                        current_gray = GrayScaleState::BLACK;
+                        current_pos++;
+                    }
                 }
             }
         }
@@ -195,7 +196,7 @@ void commandProcessTask(void *parameters)
                 case MainTask::CommandState::POS1_RELEASED:
                     static uint16_t cnt_wait_release1 = 0;
                     cnt_wait_release1++;
-                    if (cnt_wait_release1 >= 350)
+                    if (cnt_wait_release1 >= 300)
                     {
                         balance_controller.setSpeed(0.0f);
                     }
@@ -207,9 +208,6 @@ void commandProcessTask(void *parameters)
                     {
                         controller.command = MainTask::CommandState::POS2_WALKING;
                     }
-                    // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
-                    // Control::releaseBallDown();
-                    // vTaskDelayUntil(&pxPreviousWakeTime, pdMS_TO_TICKS(2000));
                     break;
                 case MainTask::CommandState::POS2_WALKING:
                     balance_controller.setSpeed(2.5f);
@@ -218,7 +216,7 @@ void commandProcessTask(void *parameters)
 
                     static uint16_t cnt_wait_release2 = 0;
                     cnt_wait_release2++;
-                    if (cnt_wait_release2 >= 350)
+                    if (cnt_wait_release2 >= 300)
                         balance_controller.setSpeed(0.0f);
                     if (cnt_wait_release2 >= 800)
                     {

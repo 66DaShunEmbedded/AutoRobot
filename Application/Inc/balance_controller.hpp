@@ -10,18 +10,20 @@ class BalanceController
    public:
     struct Config
     {
-        float pitch_kp    = 8.8f;
-        float pitch_kd    = 0.16f;
+        float pitch_kp    = 7.0f;
+        float pitch_kd    = 0.18f;
         float gyro_alpha  = 0.4f;
         float speed_alpha = 0.989f;
-        float speed_kp    = 0.014f;
-        float speed_ki    = 0.025f;
+        float speed_kp    = 0.016f;
+        float speed_ki    = 0.03f;
         float speed_kd    = 0.0f;
-        float yaw_kp      = 3.2f;
+        float yaw_kp      = 0.6f;
         float yaw_ki      = 0.0f;
-        float yaw_kd      = 0.15f;
+        float yaw_kd      = 0.03f;
         float dt          = 0.001f;
         float zero_pitch  = 0.01f;
+
+        float ff_motor = 0.005f;
     };
 
     struct Output
